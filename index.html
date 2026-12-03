@@ -1,795 +1,463 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>Sleath AI</title>
+<title>Sleath AI</title>
 
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
 
-    body {
-      font-family: Arial, Helvetica, sans-serif;
-      background: #0b0b0f;
-      color: #fff;
-      height: 100vh;
-      overflow: hidden;
-    }
+body {
+    font-family: Arial, sans-serif;
+    background: #0b0b0f;
+    color: white;
+    height: 100vh;
+    overflow: hidden;
+}
 
-    .app {
-      display: flex;
-      height: 100vh;
-    }
+.app {
+    display: flex;
+    height: 100vh;
+}
 
-    /* SIDEBAR */
-    .sidebar {
-      width: 260px;
-      background: #111116;
-      border-right: 1px solid #24242c;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-    }
+.sidebar {
+    width: 260px;
+    background: #111116;
+    border-right: 1px solid #24242c;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+}
 
-    .logo {
-      font-size: 24px;
-      font-weight: 800;
-      margin-bottom: 25px;
-    }
+.logo {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 25px;
+}
 
-    .logo span {
-      color: #8b5cf6;
-    }
+.logo span {
+    color: #8b5cf6;
+}
 
-    .new-chat {
-      width: 100%;
-      padding: 13px;
-      border: 1px solid #30303a;
-      background: #19191f;
-      color: white;
-      border-radius: 10px;
-      cursor: pointer;
-      font-size: 14px;
-    }
+.new-chat {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    background: #8b5cf6;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+}
 
-    .new-chat:hover {
-      background: #22222a;
-    }
+.api-section {
+    margin-top: auto;
+}
 
-    .api-section {
-      margin-top: auto;
-    }
+.api-title {
+    font-size: 13px;
+    color: #aaa;
+    margin-bottom: 8px;
+}
 
-    .api-section label {
-      display: block;
-      font-size: 12px;
-      color: #999;
-      margin-bottom: 7px;
-    }
+.api-input {
+    width: 100%;
+    padding: 11px;
+    background: #0b0b0f;
+    color: white;
+    border: 1px solid #33333d;
+    border-radius: 8px;
+    outline: none;
+}
 
-    .api-input {
-      width: 100%;
-      padding: 11px;
-      background: #18181d;
-      border: 1px solid #30303a;
-      border-radius: 8px;
-      color: white;
-      outline: none;
-    }
+.save-api {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    background: #292934;
+    color: white;
+    cursor: pointer;
+}
 
-    .save-api {
-      width: 100%;
-      margin-top: 8px;
-      padding: 11px;
-      background: #8b5cf6;
-      border: none;
-      color: white;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-    }
+.status {
+    font-size: 11px;
+    color: #888;
+    margin-top: 8px;
+}
 
-    .save-api:hover {
-      background: #7c3aed;
-    }
+.main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
 
-    .status {
-      margin-top: 8px;
-      font-size: 11px;
-      color: #888;
-    }
+.topbar {
+    height: 65px;
+    border-bottom: 1px solid #24242c;
+    display: flex;
+    align-items: center;
+    padding: 0 25px;
+    font-weight: bold;
+}
 
-    /* MAIN */
-    .main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
+.chat {
+    flex: 1;
+    overflow-y: auto;
+    padding: 30px;
+}
 
-    .topbar {
-      height: 60px;
-      border-bottom: 1px solid #24242c;
-      display: flex;
-      align-items: center;
-      padding: 0 20px;
-      font-weight: 700;
-    }
+.welcome {
+    max-width: 700px;
+    margin: 100px auto;
+    text-align: center;
+}
 
-    .chat {
-      flex: 1;
-      overflow-y: auto;
-      padding: 30px 20px 120px;
-    }
+.welcome h1 {
+    font-size: 32px;
+    margin-bottom: 12px;
+}
 
-    .welcome {
-      max-width: 700px;
-      margin: 100px auto 0;
-      text-align: center;
-    }
+.welcome p {
+    color: #999;
+}
 
-    .welcome h1 {
-      font-size: 38px;
-      margin-bottom: 10px;
-    }
+.input-area {
+    padding: 18px 25px;
+    border-top: 1px solid #24242c;
+    display: flex;
+    gap: 10px;
+}
 
-    .welcome p {
-      color: #999;
-      font-size: 15px;
-    }
+#messageInput {
+    flex: 1;
+    resize: none;
+    padding: 15px;
+    background: #15151b;
+    color: white;
+    border: 1px solid #30303a;
+    border-radius: 12px;
+    outline: none;
+}
 
-    .message {
-      max-width: 800px;
-      margin: 0 auto 25px;
-    }
-
-    .message.user {
-      text-align: right;
-    }
-
-    .bubble {
-      display: inline-block;
-      max-width: 85%;
-      padding: 13px 16px;
-      border-radius: 14px;
-      line-height: 1.6;
-      font-size: 14px;
-      white-space: pre-wrap;
-      text-align: left;
-    }
-
-    .user .bubble {
-      background: #8b5cf6;
-      color: white;
-    }
-
-    .assistant .bubble {
-      background: #17171d;
-      border: 1px solid #292932;
-      color: #eee;
-    }
-
-    .error {
-      color: #ff6b6b;
-      font-size: 13px;
-      margin-top: 8px;
-    }
-
-    /* INPUT */
-    .input-area {
-      position: fixed;
-      bottom: 0;
-      left: 260px;
-      right: 0;
-      padding: 20px;
-      background: linear-gradient(
-        transparent,
-        #0b0b0f 30%
-      );
-    }
-
-    .input-box {
-      max-width: 800px;
-      margin: auto;
-      display: flex;
-      gap: 10px;
-      background: #17171d;
-      border: 1px solid #30303a;
-      border-radius: 14px;
-      padding: 8px;
-    }
-
-    textarea {
-      flex: 1;
-      resize: none;
-      border: none;
-      outline: none;
-      background: transparent;
-      color: white;
-      padding: 10px;
-      min-height: 44px;
-      max-height: 150px;
-      font-family: inherit;
-      font-size: 14px;
-    }
-
-    textarea::placeholder {
-      color: #777;
-    }
-
-    .send {
-      width: 45px;
-      height: 45px;
-      border: none;
-      border-radius: 10px;
-      background: #8b5cf6;
-      color: white;
-      cursor: pointer;
-      font-size: 18px;
-    }
-
-    .send:hover {
-      background: #7c3aed;
-    }
-
-    .send:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    .typing {
-      color: #999;
-      font-size: 13px;
-    }
-
-    /* MOBILE */
-    @media (max-width: 700px) {
-      .sidebar {
-        width: 210px;
-      }
-
-      .input-area {
-        left: 210px;
-      }
-
-      .welcome h1 {
-        font-size: 30px;
-      }
-    }
-
-    @media (max-width: 550px) {
-      .sidebar {
-        display: none;
-      }
-
-      .input-area {
-        left: 0;
-      }
-
-      .chat {
-        padding-left: 12px;
-        padding-right: 12px;
-      }
-
-      .bubble {
-        max-width: 92%;
-      }
-    }
-  </style>
+#sendButton {
+    width: 55px;
+    border: none;
+    border-radius: 12px;
+    background: #8b5cf6;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+}
+</style>
 </head>
 
 <body>
 
 <div class="app">
 
-  <!-- SIDEBAR -->
-  <aside class="sidebar">
+    <aside class="sidebar">
 
-    <div class="logo">
-      Sleath<span>.ai</span>
-    </div>
+        <div class="logo">
+            Sleath<span>.ai</span>
+        </div>
 
-    <button class="new-chat" onclick="newChat()">
-      + Chat Baru
-    </button>
-
-    <div class="api-section">
-
-      <label>Gemini API Key</label>
-
-      <input
-        id="apiKey"
-        class="api-input"
-        type="password"
-        placeholder="Masukkan API key..."
-      >
-
-      <button class="save-api" onclick="saveApiKey()">
-        Simpan API Key
-      </button>
-
-      <div id="apiStatus" class="status">
-        API Key belum disimpan
-      </div>
-
-    </div>
-
-  </aside>
-
-  <!-- MAIN -->
-  <main class="main">
-
-    <div class="topbar">
-      Sleath AI
-    </div>
-
-    <div id="chat" class="chat">
-
-      <div id="welcome" class="welcome">
-        <h1>Halo 👋</h1>
-        <p>
-          Saya Sleath AI. Masukkan API Key Gemini lalu mulai ngobrol.
-        </p>
-      </div>
-
-    </div>
-
-    <div class="input-area">
-
-      <div class="input-box">
-
-        <textarea
-          id="messageInput"
-          placeholder="Ketik pesan..."
-          rows="1"
-          onkeydown="handleKey(event)"
-        ></textarea>
-
-        <button
-          id="sendButton"
-          class="send"
-          onclick="sendMessage()"
-        >
-          ➤
+        <button class="new-chat">
+            + Chat Baru
         </button>
 
-      </div>
+        <div class="api-section">
 
-    </div>
+            <div class="api-title">
+                Gemini API Key
+            </div>
 
-  </main>
+            <input
+                id="apiKey"
+                class="api-input"
+                type="password"
+                placeholder="Masukkan API key..."
+            >
+
+            <button
+                class="save-api"
+                onclick="saveApiKey()"
+            >
+                Simpan API Key
+            </button>
+
+            <div
+                id="apiStatus"
+                class="status"
+            >
+                API Key belum disimpan
+            </div>
+
+        </div>
+
+    </aside>
+
+    <main class="main">
+
+        <div class="topbar">
+            Sleath AI
+        </div>
+
+        <div id="chat" class="chat">
+
+            <div class="welcome">
+
+                <h1>
+                    Halo 👋
+                </h1>
+
+                <p>
+                    Saya Sleath AI. Masukkan API Key Gemini lalu mulai ngobrol.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="input-area">
+
+            <textarea
+                id="messageInput"
+                placeholder="Ketik pesan..."
+            ></textarea>
+
+            <button
+                id="sendButton"
+            >
+                ➤
+            </button>
+
+        </div>
+
+    </main>
 
 </div>
 
 <script>
+const MODEL = "gemini-3.8-flash";
 
-  /*
-  ============================================================
-  SLEATH AI
-  GEMINI API
-  ============================================================
-  */
-
-  const MODEL = "gemini-3.8-flash";
-
-  const API_URL =
+const API_URL =
     "https://generativelanguage.googleapis.com/v1beta/models/"
     + MODEL
     + ":generateContent";
 
+function getApiKey() {
+    return localStorage.getItem(
+        "sleath_gemini_api_key"
+    ) || "";
+}
 
-  /* =========================
-     API KEY
-  ========================= */
+function saveApiKey() {
 
-  function getApiKey() {
-    return localStorage.getItem("sleath_gemini_api_key") || "";
-  }
+    const input =
+        document.getElementById("apiKey");
 
+    const key =
+        input.value.trim();
 
-  function saveApiKey() {
-
-    const input = document.getElementById("apiKey");
-
-    const key = input.value.trim();
-
-    if (!key) {
-      alert("Masukkan API Key terlebih dahulu.");
-      return;
-    }
+    if (!key) return;
 
     localStorage.setItem(
-      "sleath_gemini_api_key",
-      key
+        "sleath_gemini_api_key",
+        key
     );
 
     updateApiStatus();
+}
 
-    alert("API Key berhasil disimpan.");
-  }
-
-
-  function updateApiStatus() {
+function updateApiStatus() {
 
     const status =
-      document.getElementById("apiStatus");
+        document.getElementById("apiStatus");
 
-    const key = getApiKey();
+    if (getApiKey()) {
 
-    if (key) {
-      status.textContent = "✓ API Key tersimpan";
-      status.style.color = "#4ade80";
+        status.textContent =
+            "API Key tersimpan ✓";
+
     } else {
-      status.textContent = "API Key belum disimpan";
-      status.style.color = "#888";
+
+        status.textContent =
+            "API Key belum disimpan";
+
     }
-  }
+}
 
+let conversation = [];
 
-  /* =========================
-     CHAT HISTORY
-  ========================= */
-
-  let conversation = [];
-
-
-  /* =========================
-     NEW CHAT
-  ========================= */
-
-  function newChat() {
-
-    conversation = [];
-
-    document.getElementById("chat").innerHTML = `
-      <div id="welcome" class="welcome">
-        <h1>Halo 👋</h1>
-        <p>
-          Saya Sleath AI. Masukkan API Key Gemini lalu mulai ngobrol.
-        </p>
-      </div>
-    `;
-  }
-
-
-  /* =========================
-     ADD MESSAGE
-  ========================= */
-
-  function addMessage(role, text) {
-
-    const chat =
-      document.getElementById("chat");
-
-    const welcome =
-      document.getElementById("welcome");
-
-    if (welcome) {
-      welcome.remove();
-    }
-
-    const message =
-      document.createElement("div");
-
-    message.className =
-      "message " + role;
-
-    const bubble =
-      document.createElement("div");
-
-    bubble.className = "bubble";
-
-    bubble.textContent = text;
-
-    message.appendChild(bubble);
-
-    chat.appendChild(message);
-
-    chat.scrollTop =
-      chat.scrollHeight;
-
-    return bubble;
-  }
-
-
-  /* =========================
-     SEND MESSAGE
-  ========================= */
-
-  async function sendMessage() {
+async function sendMessage() {
 
     const input =
-      document.getElementById("messageInput");
+        document.getElementById(
+            "messageInput"
+        );
 
-    const button =
-      document.getElementById("sendButton");
+    const message =
+        input.value.trim();
 
-    const text =
-      input.value.trim();
-
-    if (!text) return;
-
+    if (!message) return;
 
     const apiKey =
-      getApiKey();
-
+        getApiKey();
 
     if (!apiKey) {
 
-      addMessage(
-        "assistant",
-        "❌ API Key belum dimasukkan. Masukkan API Key Gemini di menu kiri terlebih dahulu."
-      );
+        alert(
+            "Masukkan API Key Gemini terlebih dahulu."
+        );
 
-      return;
+        return;
     }
-
-
-    /* USER MESSAGE */
-
-    addMessage(
-      "user",
-      text
-    );
-
 
     input.value = "";
 
-    button.disabled = true;
+    conversation.push({
 
+        role: "user",
 
-    /* TYPING */
+        parts: [
+            {
+                text: message
+            }
+        ]
 
-    const typing =
-      addMessage(
-        "assistant",
-        "Sedang berpikir..."
-      );
-
+    });
 
     try {
 
-      /*
-      Simpan percakapan
-      */
+        const response =
+            await fetch(
+                API_URL,
+                {
 
-      conversation.push({
-        role: "user",
-        parts: [
-          {
-            text: text
-          }
-        ]
-      });
+                    method: "POST",
 
+                    headers: {
+                        "Content-Type":
+                            "application/json",
 
-      /*
-      Request Gemini
-      */
+                        "x-goog-api-key":
+                            apiKey
+                    },
 
-      const response =
-        await fetch(
-          API_URL,
-          {
-            method: "POST",
+                    body: JSON.stringify({
+                        contents:
+                            conversation
+                    })
 
-            headers: {
-              "Content-Type": "application/json",
-              "x-goog-api-key": apiKey
-            },
+                }
+            );
 
-            body: JSON.stringify({
+        const data =
+            await response.json();
 
-              contents:
-                conversation
+        if (!response.ok) {
 
-            })
-
-          }
-        );
-
-
-      /*
-      Ambil JSON
-      */
-
-      const data =
-        await response.json();
-
-
-      /*
-      Jika API error
-      */
-
-      if (!response.ok) {
-
-        let errorMessage =
-          "API Error";
-
-        if (
-          data &&
-          data.error &&
-          data.error.message
-        ) {
-
-          errorMessage =
-            data.error.message;
+            throw new Error(
+                data.error?.message ||
+                "API Error"
+            );
 
         }
 
-        throw new Error(
-          "HTTP " +
-          response.status +
-          ": " +
-          errorMessage
-        );
+        const answer =
+            data.candidates?.[0]
+                ?.content
+                ?.parts
+                ?.map(
+                    part =>
+                        part.text || ""
+                )
+                .join("");
 
-      }
+        conversation.push({
 
+            role: "model",
 
-      /*
-      Ambil jawaban Gemini
-      */
+            parts: [
+                {
+                    text: answer
+                }
+            ]
 
-      let answer = "";
+        });
 
-
-      if (
-        data.candidates &&
-        data.candidates.length > 0
-      ) {
-
-        const candidate =
-          data.candidates[0];
-
-        if (
-          candidate.content &&
-          candidate.content.parts
-        ) {
-
-          answer =
-            candidate.content.parts
-              .map(part => part.text || "")
-              .join("");
-
-        }
-
-      }
-
-
-      /*
-      Jika jawaban kosong
-      */
-
-      if (!answer) {
-
-        answer =
-          "Gemini tidak mengembalikan jawaban.";
-
-      }
-
-
-      /*
-      Hapus typing
-      */
-
-      typing.textContent =
-        answer;
-
-
-      /*
-      Simpan jawaban AI
-      */
-
-      conversation.push({
-
-        role: "model",
-
-        parts: [
-          {
-            text: answer
-          }
-        ]
-
-      });
-
+        console.log(answer);
 
     } catch (error) {
 
-      console.error(
-        "Sleath AI Error:",
-        error
-      );
-
-
-      typing.textContent =
-        "❌ Gagal menghubungi Gemini.";
-
-
-      const errorInfo =
-        document.createElement("div");
-
-      errorInfo.className =
-        "error";
-
-
-      errorInfo.textContent =
-        error.message;
-
-
-      typing.parentElement.appendChild(
-        errorInfo
-      );
-
-
-      /*
-      Kalau request gagal,
-      jangan simpan pesan user
-      sebagai history.
-      */
-
-      conversation.pop();
+        console.error(error);
 
     }
+}
 
-
-    button.disabled = false;
-
-    input.focus();
-
-  }
-
-
-  /* =========================
-     ENTER
-  ========================= */
-
-  function handleKey(event) {
+function handleKey(event) {
 
     if (
-      event.key === "Enter" &&
-      !event.shiftKey
+        event.key === "Enter" &&
+        !event.shiftKey
     ) {
 
-      event.preventDefault();
+        event.preventDefault();
 
-      sendMessage();
+        sendMessage();
 
     }
 
-  }
+}
 
-
-  /* =========================
-     LOAD API KEY
-  ========================= */
-
-  window.addEventListener(
+document.addEventListener(
     "DOMContentLoaded",
-    () => {
+    function () {
 
-      const key =
-        getApiKey();
+        const savedKey =
+            getApiKey();
 
-      if (key) {
+        const apiInput =
+            document.getElementById(
+                "apiKey"
+            );
 
-        document.getElementById(
-          "apiKey"
-        ).value = key;
+        if (
+            apiInput &&
+            savedKey
+        ) {
 
-      }
+            apiInput.value =
+                savedKey;
 
-      updateApiStatus();
+        }
+
+        updateApiStatus();
+
+        const input =
+            document.getElementById(
+                "messageInput"
+            );
+
+        if (input) {
+
+            input.addEventListener(
+                "keydown",
+                handleKey
+            );
+
+        }
 
     }
-  );
-
+);
 </script>
 
 </body>
-  </html>
+</html>
