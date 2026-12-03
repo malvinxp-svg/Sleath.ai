@@ -1001,7 +1001,7 @@
     <div class="modal-card">
       <h3>Hubungkan Google Gemini API</h3>
       <p>
-        Tempelkan <strong>API Key</strong> dari Google AI Studio. Sleath.ai akan otomatis mencoba metode autentikasi yang kompatibel agar key aktif secara lokal di browser kamu.
+        Tempelkan <strong>API Key</strong> dari Google AI Studio. Sleath.ai akan mencoba model Gemini aktif dan metode autentikasi yang kompatibel.
       </p>
       <input
         type="password"
@@ -1029,8 +1029,21 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "sleath_ai_pro_sessions_v2";
-    const API_KEY_STORAGE = "sleath_ai_gemini_key_v2";
+    const STORAGE_KEY = "sleath_ai_pro_sessions_v3";
+    const API_KEY_STORAGE = "sleath_ai_gemini_key_v3";
+
+    const TEXT_MODELS = [
+      "gemini-3.8-flash",
+      "gemini-3.5-flash-lite",
+      "gemini-3.1-flash-lite",
+      "gemini-3-flash-preview"
+    ];
+
+    const IMAGE_MODELS = [
+      "gemini-nano-banana-2.1",
+      "gemini-3.1-flash-image",
+      "gemini-3-pro-image"
+    ];
 
     let state = {
       sessions: [],
@@ -1399,20 +1412,19 @@
       return /^(buatkan|bikin|gambar|lukis|generate|ilustrasi)\s+(gambar|foto|ilustrasi|logo|poster|karakter)/i.test(promptText.trim());
     }
 
-    // Helper: tries multiple auth variants against Gemini REST endpoint
-    async function callGeminiWithMultiAuth(modelName, payload, apiKey) {
+    async function callSingleModelEndpoint(modelName, payload, apiKey) {
       const baseUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
       const attempts = [
-        {
-          url: `${baseUrl}?key=${encodeURIComponent(apiKey)}`,
-          headers: { "Content-Type": "application/json" }
-        },
         {
           url: baseUrl,
           headers: {
             "Content-Type": "application/json",
             "x-goog-api-key": apiKey
           }
+        },
+        {
+          url: `${baseUrl}?key=${encodeURIComponent(apiKey)}`,
+          headers: { "Content-Type": "application/json" }
         },
         {
           url: baseUrl,
@@ -1431,10 +1443,9 @@
             headers: att.headers,
             body: JSON.stringify(payload)
           });
-
           const data = await res.json().catch(() => ({}));
           if (res.ok) {
-            return data;
+            return { data, model: modelName };
           }
           lastErr = new Error(data?.error?.message || `HTTP ${res.status}`);
         } catch (err) {
@@ -1444,13 +1455,25 @@
       throw lastErr || new Error("Gagal menghubungi Gemini API");
     }
 
+    async function callModelList(models, payload, apiKey) {
+      let lastError = null;
+      for (const modelName of models) {
+        try {
+          return await callSingleModelEndpoint(modelName, payload, apiKey);
+        } catch (err) {
+          lastError = err;
+        }
+      }
+      throw lastError || new Error("Semua model gagal dihubungi");
+    }
+
     async function generateImageResponse(promptText) {
       const apiKey = (localStorage.getItem(API_KEY_STORAGE) || "").trim();
 
       if (apiKey) {
         try {
-          const data = await callGeminiWithMultiAuth(
-            "gemini-2.5-flash-image",
+          const { data } = await callModelList(
+            IMAGE_MODELS,
             { contents: [{ parts: [{ text: promptText }] }] },
             apiKey
           );
@@ -1542,7 +1565,7 @@
       ctx.fillText(`"${label}"`, 54, 572);
 
       return {
-        text: "Gambar pratinjau lokal dibuat (menampilkan canvas lokal karena API gambar belum merespons atau key belum aktif):",
+        text: "Gambar pratinjau lokal dibuat (menampilkan canvas lokal karena API gambar belum aktif atau belum mengembalikan gambar):",
         imageDataUrl: canvas.toDataURL("image/png")
       };
     }
@@ -1581,8 +1604,8 @@
       currentParts.push({ text: finalPrompt });
       contents.push({ role: "user", parts: currentParts });
 
-      const data = await callGeminiWithMultiAuth(
-        "gemini-2.5-flash",
+      const { data } = await callModelList(
+        TEXT_MODELS,
         {
           systemInstruction: { parts: [{ text: systemInstruction }] },
           contents
