@@ -12,15 +12,15 @@
         extend: {
           colors: {
             sl: {
-              bg: '#120f14',
-              panel: '#1a151e',
-              card: '#221c28',
-              user: '#2b2033',
-              border: '#352b3f',
-              muted: '#9b93a5',
-              text: '#ece8f0',
-              accent: '#8b5cf6',
-              accentSoft: '#6d3fd6'
+              bg: '#0c0d10',
+              panel: '#14151a',
+              card: '#1b1d24',
+              bubble: '#23252e',
+              border: '#2d303b',
+              text: '#f1f2f5',
+              muted: '#9498a6',
+              accent: '#2563eb',
+              accentHover: '#1d4ed8'
             }
           }
         }
@@ -28,201 +28,184 @@
     };
   </script>
   <style>
-    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #352b3f; border-radius: 9999px; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    ::-webkit-scrollbar-thumb { background: #2d303b; border-radius: 9999px; }
   </style>
 </head>
-<body class="bg-sl-bg text-sl-text min-h-screen flex flex-col selection:bg-sl-accent/40 selection:text-white">
+<body class="bg-sl-bg text-sl-text h-screen overflow-hidden flex selection:bg-blue-600/40 selection:text-white">
 
-  <!-- Drawer History Sidebar -->
-  <div id="drawer-backdrop" onclick="toggleDrawer(false)" class="fixed inset-0 z-40 bg-black/65 hidden"></div>
-  <aside id="drawer" class="fixed inset-y-0 left-0 z-50 w-72 bg-sl-panel border-r border-sl-border flex flex-col -translate-x-full transition-transform duration-200">
+  <!-- Reusable Mascot SVG Template (Embedded directly in HTML) -->
+  <template id="mascot-tpl">
+    <span class="w-8 h-8 rounded-full bg-white flex items-center justify-center overflow-hidden shrink-0 border border-sl-border shadow-sm">
+      <svg viewBox="0 0 120 100" class="w-6 h-6" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M20 53C20 26 42 15 65 15C90 15 105 29 105 49C105 64 93 73 74 75L71 91C70 95 65 95 64 91L62 82L59 91C58 95 53 95 52 91L50 82L47 91C46 95 41 94 41 88L40 73C27 70 20 62 20 53Z" fill="#efeff1" stroke="#360924" stroke-width="6.5" stroke-linejoin="round"/>
+        <ellipse cx="47" cy="52" rx="11" ry="12.5" transform="rotate(-10 47 52)" fill="#360924"/>
+        <path d="M43 47C45.5 45 48.5 45 50.5 46.5" stroke="#6c3b55" stroke-width="2.5" stroke-linecap="round"/>
+        <ellipse cx="78" cy="48" rx="11" ry="13.5" transform="rotate(10 78 48)" fill="#360924"/>
+        <path d="M74 42C76.5 40 79.5 40 81.5 41.5" stroke="#6c3b55" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M63 57C67.5 57 70.5 61.5 69.5 65.5C68.5 68.5 62 69.5 59 68C57 67 59 57 63 57Z" fill="#360924"/>
+      </svg>
+    </span>
+  </template>
+
+  <!-- Sidebar Backdrop -->
+  <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 z-30 bg-black/65 hidden md:hidden"></div>
+
+  <!-- Left History & API Sidebar -->
+  <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-40 w-72 bg-sl-panel border-r border-sl-border flex flex-col -translate-x-full md:translate-x-0 transition-transform duration-200 shrink-0">
     <div class="p-3.5 border-b border-sl-border flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <div class="w-7 h-7 rounded-full bg-white text-sl-bg flex items-center justify-center overflow-hidden">
-          <img src="maskot.jpg" alt="Sleath.ai" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" class="w-full h-full object-contain" />
-          <svg style="display:none" viewBox="0 0 120 100" class="w-5 h-5" fill="none">
-            <path d="M22 52C22 26 42 15 64 15C88 15 104 28 104 49C104 65 92 73 74 75L71 91C70 94 65 94 64 90L62 82L59 90C58 94 53 94 52 90L50 82L47 90C46 94 41 93 41 88L40 73C28 70 22 62 22 52Z" fill="#120f14"/>
-            <circle cx="47" cy="52" r="9" fill="#ffffff"/>
-            <circle cx="78" cy="48" r="9" fill="#ffffff"/>
-          </svg>
-        </div>
-        <span class="font-semibold text-sm tracking-tight">Sleath.ai</span>
+        <span class="mascot-slot"></span>
+        <span class="font-semibold text-sm">Sleath.ai</span>
       </div>
-      <button onclick="toggleDrawer(false)" class="text-sl-muted hover:text-white text-lg px-2">&times;</button>
+      <button onclick="toggleSidebar(false)" class="md:hidden text-sl-muted hover:text-white text-lg px-2">&times;</button>
     </div>
 
     <div class="p-3 space-y-2 border-b border-sl-border">
-      <button onclick="newSession()" class="w-full py-2 px-3 rounded-xl bg-sl-accent hover:bg-sl-accentSoft text-white text-xs font-semibold transition">
-        + Sesi Baru
+      <button onclick="newChat()" class="w-full py-2 px-3 rounded-xl bg-sl-accent hover:bg-sl-accentHover text-white text-xs font-semibold transition">
+        + Obrolan Baru
       </button>
-      <button onclick="openApiModal()" class="w-full py-2 px-3 rounded-xl bg-sl-card hover:bg-sl-user border border-sl-border text-xs text-sl-text flex items-center justify-between transition">
-        <span>Gemini API Key</span>
-        <span id="key-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-sl-bg text-sl-muted">Opsional</span>
+      <button onclick="openSettings()" class="w-full py-2 px-3 rounded-xl bg-sl-card hover:bg-sl-bubble border border-sl-border text-xs text-sl-text flex items-center justify-between transition">
+        <span>Pengaturan API</span>
+        <span id="api-status" class="text-[10px] px-2 py-0.5 rounded-full bg-sl-bg text-sl-muted">Bawaan</span>
       </button>
     </div>
 
     <div class="flex-1 overflow-y-auto p-3 space-y-1">
-      <div class="text-[11px] uppercase tracking-wider text-sl-muted px-2 mb-1">Riwayat Chat</div>
+      <div class="text-[11px] uppercase tracking-wider text-sl-muted px-2 mb-1">Riwayat</div>
       <div id="session-list" class="space-y-1"></div>
     </div>
   </aside>
 
-  <!-- Top Mode Bar -->
-  <header class="sticky top-0 z-30 bg-sl-bg/95 backdrop-blur border-b border-sl-border/70 px-3 py-2.5">
-    <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
-      <button onclick="toggleDrawer()" title="Menu" class="w-9 h-9 rounded-xl bg-sl-panel hover:bg-sl-card border border-sl-border flex items-center justify-center text-sl-text shrink-0 transition">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
-        </svg>
-      </button>
-
-      <div id="mode-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-        <button data-mode="Cepat" onclick="setMode('Cepat')" class="mode-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border transition">
-          ⚡ Cepat
-        </button>
-        <button data-mode="Gambar" onclick="setMode('Gambar')" class="mode-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border transition">
-          🎨 Gambar
-        </button>
-        <button data-mode="Coding" onclick="setMode('Coding')" class="mode-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border transition">
-          💻 Coding
-        </button>
-        <button data-mode="Kreatif" onclick="setMode('Kreatif')" class="mode-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border transition">
-          ✨ Kreatif
-        </button>
-      </div>
-
-      <button onclick="clearCurrentSession()" class="shrink-0 px-3 py-1.5 rounded-xl bg-sl-panel hover:bg-sl-card border border-sl-border text-xs font-medium text-sl-text transition">
-        Bersihkan
-      </button>
-    </div>
-  </header>
-
-  <!-- Chat Stream -->
-  <main id="chat-stream" class="flex-1 overflow-y-auto px-3 py-5">
-    <div id="messages-box" class="max-w-3xl mx-auto space-y-5"></div>
-  </main>
-
-  <!-- Bottom Composer -->
-  <footer class="sticky bottom-0 z-30 bg-sl-bg/95 backdrop-blur border-t border-sl-border/60 px-3 pt-2.5 pb-3">
-    <div class="max-w-3xl mx-auto">
-      <!-- Attachment Preview Chip -->
-      <div id="attachment-bar" class="hidden mb-2 px-3 py-1.5 rounded-xl bg-sl-card border border-sl-border flex items-center justify-between text-xs">
-        <span id="attachment-name" class="truncate text-sl-text"></span>
-        <button onclick="clearAttachment()" class="text-sl-muted hover:text-red-400 ml-2">&times;</button>
-      </div>
-
-      <form onsubmit="handleSubmit(event)" class="bg-sl-panel border border-sl-border focus-within:border-sl-accent/70 rounded-2xl px-3 py-2.5 flex items-end gap-2 shadow-lg transition">
-        <input id="file-input" type="file" accept="image/*,.txt,.md,.html,.css,.js,.json,.py,.csv" onchange="handleFileSelect(event)" class="hidden" />
-        <button type="button" onclick="document.getElementById('file-input').click()" title="Unggah foto atau file" class="p-2 rounded-xl text-sl-muted hover:text-white hover:bg-sl-card transition shrink-0">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/>
+  <!-- Main Column -->
+  <div class="flex-1 flex flex-col min-w-0 h-full">
+    <!-- Header Bar -->
+    <header class="h-14 px-4 border-b border-sl-border/80 bg-sl-bg flex items-center justify-between gap-3 shrink-0">
+      <div class="flex items-center gap-2.5">
+        <button onclick="toggleSidebar()" title="Menu" class="w-9 h-9 rounded-xl hover:bg-sl-card flex items-center justify-center text-sl-text transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
           </svg>
         </button>
-
-        <textarea id="composer-input" rows="2" placeholder="Ketik pesan, atau pilih mode 🎨 Gambar untuk membuat ilustrasi..." required class="flex-1 bg-transparent resize-none text-sm text-sl-text placeholder-sl-muted focus:outline-none max-h-36 leading-snug py-1"></textarea>
-
-        <button type="button" onclick="startVoiceInput()" id="mic-btn" title="Input suara" class="p-2 rounded-xl text-sl-muted hover:text-white hover:bg-sl-card transition shrink-0">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/>
-          </svg>
-        </button>
-
-        <button type="submit" title="Kirim" class="w-10 h-10 rounded-xl bg-sl-accent hover:bg-sl-accentSoft text-white flex items-center justify-center transition shrink-0">
-          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M3.478 2.405a.75.75 0 00-.926.94l2.432 7.905H13.5a.75.75 0 010 1.5H4.984l-2.432 7.905a.75.75 0 00.926.94 60.519 60.519 0 0018.445-8.986.75.75 0 000-1.218A60.517 60.517 0 003.478 2.405z"/>
-          </svg>
-        </button>
-      </form>
-
-      <p class="text-[11px] text-sl-muted text-center mt-2">
-        Mendukung Bikin Gambar, Analisis Gambar &amp; File, dan Live Preview HTML.
-      </p>
-    </div>
-  </footer>
-
-  <!-- API Key Modal -->
-  <div id="api-modal" class="fixed inset-0 z-50 hidden bg-black/75 flex items-center justify-center p-4">
-    <div class="bg-sl-panel border border-sl-border rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between">
-        <h2 class="text-sm font-bold">Pengaturan Gemini API Key</h2>
-        <button onclick="closeApiModal()" class="text-sl-muted hover:text-white text-lg">&times;</button>
+        <span class="mascot-slot"></span>
+        <span class="font-semibold text-base tracking-tight">Sleath.ai</span>
       </div>
-      <p class="text-xs text-sl-muted leading-relaxed">
-        Masukkan Gemini API Key kamu agar balasan langsung dari Gemini aktif. Jika dikosongkan, Sleath.ai tetap berjalan dengan asisten bawaan.
-      </p>
-      <div class="space-y-3">
-        <div>
-          <label class="block text-xs text-sl-muted mb-1">Gemini API Key</label>
-          <input id="cfg-gemini-key" type="password" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-xl bg-sl-bg border border-sl-border text-sm focus:outline-none focus:border-sl-accent" />
-        </div>
-        <div>
-          <label class="block text-xs text-sl-muted mb-1">Model</label>
-          <input id="cfg-gemini-model" type="text" placeholder="gemini-2.5-flash" class="w-full px-3 py-2 rounded-xl bg-sl-bg border border-sl-border text-sm focus:outline-none focus:border-sl-accent" />
-        </div>
+
+      <!-- Chat / Gambar Switcher -->
+      <div class="flex items-center bg-sl-panel p-1 rounded-xl border border-sl-border">
+        <button id="top-btn-chat" onclick="setMode('chat')" class="px-3.5 py-1 rounded-lg text-xs font-medium bg-sl-card text-white transition">
+          Chat
+        </button>
+        <button id="top-btn-image" onclick="setMode('image')" class="px-3.5 py-1 rounded-lg text-xs font-medium text-sl-muted hover:text-white transition">
+          Gambar
+        </button>
       </div>
-      <div class="flex justify-end gap-2 pt-1">
-        <button onclick="clearApiKey()" class="px-3.5 py-1.5 rounded-xl bg-sl-card hover:bg-sl-user border border-sl-border text-xs">Hapus</button>
-        <button onclick="saveApiKey()" class="px-4 py-1.5 rounded-xl bg-sl-accent hover:bg-sl-accentSoft text-white text-xs font-semibold">Simpan</button>
+    </header>
+
+    <!-- Chat Area -->
+    <main id="chat-scroll" class="flex-1 overflow-y-auto px-4 py-6">
+      <div id="messages-wrap" class="max-w-3xl mx-auto space-y-5"></div>
+    </main>
+
+    <!-- Bottom Input Capsule -->
+    <div class="px-4 pb-4 pt-2 bg-sl-bg shrink-0">
+      <div class="max-w-3xl mx-auto">
+        <form onsubmit="handleSend(event)" class="bg-sl-panel border border-sl-border focus-within:border-sl-muted/60 rounded-2xl p-3 space-y-2.5 shadow-lg transition">
+          <textarea id="chat-input" rows="2" placeholder="Tanya Sleath.ai atau ketik /gambar ..." required class="w-full bg-transparent resize-none text-sm text-sl-text placeholder-sl-muted focus:outline-none max-h-36 leading-relaxed"></textarea>
+
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="toggleMode()" class="px-3 py-1.5 rounded-full bg-sl-card hover:bg-sl-bubble border border-sl-border text-xs text-sl-text flex items-center gap-1.5 transition">
+                <span id="mode-dot" class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
+                <span id="mode-label">Mode Chat</span>
+              </button>
+
+              <select id="img-size" class="hidden px-2.5 py-1.5 rounded-full bg-sl-card border border-sl-border text-xs text-sl-muted focus:outline-none">
+                <option value="1024x1024">1:1</option>
+                <option value="1280x720">16:9</option>
+                <option value="720x1280">9:16</option>
+              </select>
+            </div>
+
+            <button type="submit" title="Kirim" class="w-10 h-10 rounded-full bg-sl-accent hover:bg-sl-accentHover text-white flex items-center justify-center transition shrink-0">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M3.478 2.405a.75.75 0 00-.926.94l2.432 7.905H13.5a.75.75 0 010 1.5H4.984l-2.432 7.905a.75.75 0 00.926.94 60.519 60.519 0 0018.445-8.986.75.75 0 000-1.218A60.517 60.517 0 003.478 2.405z"/>
+              </svg>
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   </div>
 
-  <!-- Live HTML Preview Modal -->
-  <div id="preview-modal" class="fixed inset-0 z-50 hidden bg-black/80 flex items-center justify-center p-4">
-    <div class="bg-sl-panel border border-sl-border rounded-2xl max-w-3xl w-full h-[78vh] flex flex-col overflow-hidden shadow-2xl">
-      <div class="px-4 py-2.5 border-b border-sl-border flex items-center justify-between">
-        <span class="text-xs font-semibold">Live Preview HTML</span>
-        <button onclick="closePreview()" class="text-sl-muted hover:text-white text-lg">&times;</button>
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-black/75 flex items-center justify-center p-4">
+    <div class="bg-sl-panel border border-sl-border rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold">Pengaturan API Sleath.ai</h2>
+        <button onclick="closeSettings()" class="text-sl-muted hover:text-white text-lg">&times;</button>
       </div>
-      <iframe id="preview-frame" sandbox="allow-scripts" class="flex-1 w-full bg-white"></iframe>
+      <p class="text-xs text-sl-muted leading-relaxed">
+        Kosongkan jika ingin memakai balasan bawaan tanpa API key. Jika memakai Gemini API key (awalan <code class="text-sl-text">AIza...</code>), isi kolom di bawah ini.
+      </p>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs text-sl-muted mb-1">Gemini API Key (Opsional)</label>
+          <input id="cfg-key" type="password" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-xl bg-sl-bg border border-sl-border text-sm focus:outline-none focus:border-sl-accent" />
+        </div>
+        <div>
+          <label class="block text-xs text-sl-muted mb-1">Model Gemini</label>
+          <input id="cfg-model" type="text" placeholder="gemini-2.5-flash" class="w-full px-3 py-2 rounded-xl bg-sl-bg border border-sl-border text-sm focus:outline-none focus:border-sl-accent" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button onclick="resetApi()" class="px-3.5 py-1.5 rounded-xl bg-sl-card hover:bg-sl-bubble border border-sl-border text-xs">Reset</button>
+        <button onclick="saveApi()" class="px-4 py-1.5 rounded-xl bg-sl-accent hover:bg-sl-accentHover text-white text-xs font-semibold">Simpan</button>
+      </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'sleath_ai_custom_v1';
-    let attachment = null;
+    const KEY = 'sleath_ai_clean_v1';
+    let mode = 'chat';
     let state = loadState();
+
+    function hydrateMascots(root = document) {
+      const tpl = document.getElementById('mascot-tpl');
+      if (!tpl) return;
+      root.querySelectorAll('.mascot-slot').forEach(slot => {
+        if (!slot.children.length) {
+          slot.appendChild(tpl.content.cloneNode(true));
+        }
+      });
+    }
 
     function defaultState() {
       const id = 's-' + Date.now();
       return {
-        mode: 'Cepat',
         activeId: id,
-        geminiKey: '',
-        geminiModel: 'gemini-2.5-flash',
+        apiKey: '',
+        model: 'gemini-2.5-flash',
         sessions: {
-          [id]: {
-            title: 'haloo',
-            messages: [
-              { role: 'user', text: 'haloo' },
-              {
-                role: 'assistant',
-                mode: 'Cepat',
-                text: `**Sleath.ai (Cepat)** menerima pesanmu:\n• Gunakan mode 🎨 **Gambar** di bilah atas untuk membuat ilustrasi dan mengunduhnya.\n• Unggah foto atau file kode/teks lewat tombol 📎 agar isinya ikut diproses.\n• Pastikan API Key valid dan aktif di Google AI Studio jika ingin respons langsung dari Gemini.`
-              }
-            ]
-          }
+          [id]: { title: 'hai', messages: [] }
         }
       };
     }
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(KEY);
         if (!raw) return defaultState();
-        const parsed = JSON.parse(raw);
-        return { ...defaultState(), ...parsed };
+        const p = JSON.parse(raw);
+        return { ...defaultState(), ...p };
       } catch {
         return defaultState();
       }
     }
 
     function save() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(KEY, JSON.stringify(state));
     }
 
     function getSession() {
@@ -232,57 +215,98 @@
       return state.sessions[state.activeId];
     }
 
-    function toggleDrawer(force) {
-      const dr = document.getElementById('drawer');
-      const bd = document.getElementById('drawer-backdrop');
-      const closed = dr.classList.contains('-translate-x-full');
+    function toggleSidebar(force) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      const closed = sb.classList.contains('-translate-x-full');
       const open = typeof force === 'boolean' ? force : closed;
-      dr.classList.toggle('-translate-x-full', !open);
+      sb.classList.toggle('-translate-x-full', !open);
       bd.classList.toggle('hidden', !open);
     }
 
-    function setMode(mode) {
-      state.mode = mode;
+    function setMode(next) {
+      mode = next;
+      const bChat = document.getElementById('top-btn-chat');
+      const bImg = document.getElementById('top-btn-image');
+      const label = document.getElementById('mode-label');
+      const dot = document.getElementById('mode-dot');
+      const size = document.getElementById('img-size');
+      const input = document.getElementById('chat-input');
+
+      if (mode === 'image') {
+        bImg.className = 'px-3.5 py-1 rounded-lg text-xs font-medium bg-sl-card text-white transition';
+        bChat.className = 'px-3.5 py-1 rounded-lg text-xs font-medium text-sl-muted hover:text-white transition';
+        label.textContent = 'Mode Gambar';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-purple-400';
+        size.classList.remove('hidden');
+        input.placeholder = 'Deskripsikan gambar yang ingin dibuat...';
+      } else {
+        bChat.className = 'px-3.5 py-1 rounded-lg text-xs font-medium bg-sl-card text-white transition';
+        bImg.className = 'px-3.5 py-1 rounded-lg text-xs font-medium text-sl-muted hover:text-white transition';
+        label.textContent = 'Mode Chat';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-blue-400';
+        size.classList.add('hidden');
+        input.placeholder = 'Tanya Sleath.ai atau ketik /gambar ...';
+      }
+    }
+
+    function toggleMode() {
+      setMode(mode === 'chat' ? 'image' : 'chat');
+    }
+
+    function openSettings() {
+      document.getElementById('cfg-key').value = state.apiKey || '';
+      document.getElementById('cfg-model').value = state.model || 'gemini-2.5-flash';
+      document.getElementById('settings-modal').classList.remove('hidden');
+    }
+
+    function closeSettings() {
+      document.getElementById('settings-modal').classList.add('hidden');
+    }
+
+    function saveApi() {
+      state.apiKey = document.getElementById('cfg-key').value.trim();
+      state.model = document.getElementById('cfg-model').value.trim() || 'gemini-2.5-flash';
       save();
-      renderModePills();
-      const inp = document.getElementById('composer-input');
-      inp.placeholder = mode === 'Gambar'
-        ? 'Deskripsikan ilustrasi atau gambar yang ingin dibuat...'
-        : 'Ketik pesan, atau pilih mode 🎨 Gambar untuk membuat ilustrasi...';
+      updateApiBadge();
+      closeSettings();
     }
 
-    function renderModePills() {
-      document.querySelectorAll('.mode-pill').forEach(btn => {
-        const active = btn.dataset.mode === state.mode;
-        btn.className = active
-          ? 'mode-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border border-sl-accent bg-sl-user text-white transition'
-          : 'mode-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border border-sl-border bg-sl-panel text-sl-text/85 hover:bg-sl-card transition';
-      });
+    function resetApi() {
+      state.apiKey = '';
+      state.model = 'gemini-2.5-flash';
+      save();
+      updateApiBadge();
+      closeSettings();
     }
 
-    function newSession() {
+    function updateApiBadge() {
+      const el = document.getElementById('api-status');
+      if (state.apiKey) {
+        el.textContent = 'Gemini Aktif';
+        el.className = 'text-[10px] px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300';
+      } else {
+        el.textContent = 'Bawaan';
+        el.className = 'text-[10px] px-2 py-0.5 rounded-full bg-sl-bg text-sl-muted';
+      }
+    }
+
+    function newChat() {
       const id = 's-' + Date.now();
-      state.sessions[id] = { title: 'Sesi baru', messages: [] };
+      state.sessions[id] = { title: 'Obrolan baru', messages: [] };
       state.activeId = id;
       save();
       renderSessions();
       renderMessages();
-      toggleDrawer(false);
+      toggleSidebar(false);
     }
 
-    function selectSession(id) {
+    function selectChat(id) {
       state.activeId = id;
       save();
       renderSessions();
       renderMessages();
-      toggleDrawer(false);
-    }
-
-    function clearCurrentSession() {
-      const s = getSession();
-      s.messages = [];
-      save();
-      renderMessages();
+      toggleSidebar(false);
     }
 
     function renderSessions() {
@@ -291,95 +315,13 @@
       Object.entries(state.sessions).reverse().forEach(([id, s]) => {
         const active = id === state.activeId;
         const btn = document.createElement('button');
-        btn.onclick = () => selectSession(id);
+        btn.onclick = () => selectChat(id);
         btn.className = `w-full text-left px-3 py-2 rounded-xl text-xs truncate transition ${
-          active ? 'bg-sl-user text-white font-medium border border-sl-border' : 'text-sl-muted hover:bg-sl-card hover:text-white'
+          active ? 'bg-sl-bubble text-white font-medium border border-sl-border' : 'text-sl-muted hover:bg-sl-card hover:text-white'
         }`;
-        btn.textContent = s.title || 'Sesi baru';
+        btn.textContent = s.title || 'Obrolan baru';
         el.appendChild(btn);
       });
-    }
-
-    function openApiModal() {
-      document.getElementById('cfg-gemini-key').value = state.geminiKey || '';
-      document.getElementById('cfg-gemini-model').value = state.geminiModel || 'gemini-2.5-flash';
-      document.getElementById('api-modal').classList.remove('hidden');
-    }
-
-    function closeApiModal() {
-      document.getElementById('api-modal').classList.add('hidden');
-    }
-
-    function saveApiKey() {
-      state.geminiKey = document.getElementById('cfg-gemini-key').value.trim();
-      state.geminiModel = document.getElementById('cfg-gemini-model').value.trim() || 'gemini-2.5-flash';
-      save();
-      updateKeyBadge();
-      closeApiModal();
-    }
-
-    function clearApiKey() {
-      state.geminiKey = '';
-      save();
-      updateKeyBadge();
-      closeApiModal();
-    }
-
-    function updateKeyBadge() {
-      const b = document.getElementById('key-badge');
-      if (state.geminiKey) {
-        b.textContent = 'Aktif';
-        b.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
-      } else {
-        b.textContent = 'Opsional';
-        b.className = 'text-[10px] px-2 py-0.5 rounded-full bg-sl-bg text-sl-muted';
-      }
-    }
-
-    function handleFileSelect(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const isImg = file.type.startsWith('image/');
-        attachment = {
-          name: file.name,
-          type: file.type,
-          isImage: isImg,
-          dataUrl: reader.result,
-          textContent: isImg ? '' : String(reader.result || '').slice(0, 4000)
-        };
-        document.getElementById('attachment-name').textContent = `📎 ${file.name}`;
-        document.getElementById('attachment-bar').classList.remove('hidden');
-      };
-      if (file.type.startsWith('image/')) {
-        reader.readAsDataURL(file);
-      } else {
-        reader.readAsText(file);
-      }
-    }
-
-    function clearAttachment() {
-      attachment = null;
-      document.getElementById('file-input').value = '';
-      document.getElementById('attachment-bar').classList.add('hidden');
-    }
-
-    function startVoiceInput() {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) return alert('Browser ini belum mendukung voice input.');
-      const rec = new SR();
-      rec.lang = 'id-ID';
-      const btn = document.getElementById('mic-btn');
-      btn.classList.add('text-sl-accent');
-      rec.onresult = (ev) => {
-        const transcript = ev.results[0][0].transcript;
-        const inp = document.getElementById('composer-input');
-        inp.value = (inp.value ? inp.value + ' ' : '') + transcript;
-        inp.focus();
-      };
-      rec.onend = () => btn.classList.remove('text-sl-accent');
-      rec.start();
     }
 
     function escapeHtml(str) {
@@ -388,140 +330,83 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-semibold">$1</strong>')
-        .replace(/\*(.*?)\*/g, '<em class="italic text-sl-muted">$1</em>')
         .replace(/\n/g, '<br>');
     }
 
-    function speakText(encoded) {
-      if (!('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(decodeURIComponent(encoded));
-      u.lang = 'id-ID';
-      window.speechSynthesis.speak(u);
-    }
-
-    function downloadTxt(encoded) {
-      const text = decodeURIComponent(encoded);
-      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'sleath-ai-output.txt';
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function openHtmlPreview(encoded) {
-      const code = decodeURIComponent(encoded);
-      document.getElementById('preview-frame').srcdoc = code;
-      document.getElementById('preview-modal').classList.remove('hidden');
-    }
-
-    function closePreview() {
-      document.getElementById('preview-modal').classList.add('hidden');
-    }
-
     function renderMessages() {
-      const box = document.getElementById('messages-box');
+      const wrap = document.getElementById('messages-wrap');
       const s = getSession();
 
       if (!s.messages.length) {
-        box.innerHTML = `
-          <div class="py-12 text-center space-y-2">
-            <p class="text-sm font-medium text-sl-text">Sleath.ai siap digunakan</p>
-            <p class="text-xs text-sl-muted">Pilih mode di atas lalu ketik pesanmu di bawah.</p>
+        wrap.innerHTML = `
+          <div class="py-12 flex flex-col items-center text-center gap-2.5">
+            <span class="mascot-slot"></span>
+            <p class="text-sm font-medium text-sl-text">Sleath.ai siap dipakai</p>
+            <p class="text-xs text-sl-muted">Ketik pesan untuk ngobrol atau pilih Gambar untuk membuat ilustrasi.</p>
           </div>
         `;
+        hydrateMascots(wrap);
         return;
       }
 
-      box.innerHTML = s.messages.map((m, idx) => {
+      wrap.innerHTML = s.messages.map(m => {
         if (m.role === 'user') {
           return `
             <div class="flex justify-end">
-              <div class="max-w-[75%] bg-sl-user border border-sl-border/80 text-sl-text px-4 py-2.5 rounded-2xl rounded-tr-sm text-sm leading-relaxed space-y-2">
-                ${m.image ? `<img src="${m.image}" alt="upload" class="max-h-44 rounded-xl object-cover" />` : ''}
-                <div>${escapeHtml(m.text)}</div>
+              <div class="max-w-[75%] bg-sl-bubble border border-sl-border text-sl-text px-4 py-2.5 rounded-2xl rounded-tr-sm text-sm leading-relaxed">
+                ${escapeHtml(m.text)}
               </div>
             </div>
           `;
         }
 
-        const plainForAction = encodeURIComponent(m.text || m.caption || '');
-        const htmlMatch = (m.text || '').match(/```html([\s\S]*?)```/i);
-        const previewBtn = htmlMatch
-          ? `<button onclick="openHtmlPreview('${encodeURIComponent(htmlMatch[1].trim())}')" class="px-3 py-1.5 rounded-xl bg-sl-user hover:bg-sl-accent/30 border border-sl-border text-xs text-sl-text transition">👁 Preview HTML</button>`
-          : '';
+        if (m.type === 'image') {
+          return `
+            <div class="flex items-start gap-3">
+              <span class="mascot-slot mt-0.5"></span>
+              <div class="space-y-2 max-w-sm">
+                <p class="text-xs text-sl-muted">Hasil gambar: <strong class="text-sl-text">${escapeHtml(m.caption)}</strong></p>
+                <img src="${m.url}" alt="${escapeHtml(m.caption)}" loading="lazy" class="w-full rounded-2xl border border-sl-border bg-sl-panel" />
+                <a href="${m.url}" target="_blank" rel="noopener" class="inline-block text-xs text-blue-400 hover:underline">Buka / Simpan Gambar</a>
+              </div>
+            </div>
+          `;
+        }
 
         return `
           <div class="flex items-start gap-3">
-            <div class="w-8 h-8 rounded-full bg-white text-sl-bg flex items-center justify-center overflow-hidden shrink-0 mt-0.5 border border-sl-border">
-              <img src="maskot.jpg" alt="Sleath" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" class="w-full h-full object-contain" />
-              <svg style="display:none" viewBox="0 0 120 100" class="w-5 h-5" fill="none">
-                <path d="M22 52C22 26 42 15 64 15C88 15 104 28 104 49C104 65 92 73 74 75L71 91C70 94 65 94 64 90L62 82L59 90C58 94 53 94 52 90L50 82L47 90C46 94 41 93 41 88L40 73C28 70 22 62 22 52Z" fill="#120f14"/>
-                <circle cx="47" cy="52" r="9" fill="#ffffff"/>
-                <circle cx="78" cy="48" r="9" fill="#ffffff"/>
-              </svg>
-            </div>
-
-            <div class="flex-1 min-w-0 bg-sl-card border border-sl-border/80 rounded-2xl rounded-tl-sm p-4 space-y-3 shadow-md">
-              ${m.imageUrl ? `
-                <div class="space-y-2">
-                  <p class="text-xs text-sl-muted">Ilustrasi mode Gambar: <strong class="text-sl-text">${escapeHtml(m.caption || '')}</strong></p>
-                  <img src="${m.imageUrl}" alt="Generated" loading="lazy" class="w-full max-w-sm rounded-xl border border-sl-border" />
-                  <a href="${m.imageUrl}" target="_blank" rel="noopener" class="inline-block text-xs text-purple-300 hover:underline">Unduh / Buka Gambar</a>
-                </div>
-              ` : `
-                <div class="text-sm text-sl-text leading-relaxed">${escapeHtml(m.text)}</div>
-              `}
-
-              <div class="flex flex-wrap items-center gap-2 pt-1">
-                <button onclick="speakText('${plainForAction}')" class="px-3 py-1.5 rounded-xl bg-sl-panel hover:bg-sl-user border border-sl-border text-xs text-sl-text flex items-center gap-1.5 transition">
-                  <span>🔊</span>
-                  <span>Dengarkan</span>
-                </button>
-                <button onclick="downloadTxt('${plainForAction}')" class="px-3 py-1.5 rounded-xl bg-sl-panel hover:bg-sl-user border border-sl-border text-xs text-sl-text flex items-center gap-1.5 transition">
-                  <span>⬇</span>
-                  <span>Simpan .txt</span>
-                </button>
-                ${previewBtn}
-              </div>
+            <span class="mascot-slot mt-0.5"></span>
+            <div class="flex-1 min-w-0 text-sm text-sl-text leading-relaxed pt-0.5">
+              ${escapeHtml(m.text)}
             </div>
           </div>
         `;
       }).join('');
 
-      const scroller = document.getElementById('chat-stream');
+      hydrateMascots(wrap);
+      const scroller = document.getElementById('chat-scroll');
       scroller.scrollTop = scroller.scrollHeight;
     }
 
-    function fallbackAssistant(prompt, mode, fileInfo) {
-      const clean = prompt.trim();
-      if (mode === 'Coding') {
-        return `**Sleath.ai (${mode})** untuk **"${clean}"**:\n\`\`\`html\n<div style="padding:20px;font-family:sans-serif;background:#141118;color:#fff;border-radius:12px;">\n  <h3>Sleath.ai Preview</h3>\n  <p>${clean.replace(/</g, '&lt;')}</p>\n</div>\n\`\`\`\nKlik **👁 Preview HTML** untuk melihat tampilannya langsung.`;
+    function builtInReply(text) {
+      const t = text.trim();
+      const low = t.toLowerCase();
+      if (low === 'hai' || low === 'halo' || low === 'hi' || low === 'p') {
+        return 'Halo! Ada yang bisa **Sleath.ai** bantu hari ini? Kamu bisa tanya ide, minta bantuan kode, atau pindah ke **Gambar** untuk membuat ilustrasi.';
       }
-      if (mode === 'Kreatif') {
-        return `**Sleath.ai (${mode})** — Ide segar untuk **"${clean}"**:\n• **Konsep utama**: Padukan karakter tegas, kontras gelap-terang, dan identitas visual yang konsisten.\n• **Hook singkat**: *"Bukan sekadar tampil beda—ini dibuat untuk langsung mencuri perhatian."*`;
-      }
-      return `**Sleath.ai (${mode})** menerima pesanmu${fileInfo ? ` (lampiran: ${fileInfo})` : ''}:\n• Gunakan mode 🎨 **Gambar** di bilah atas untuk membuat ilustrasi dan mengunduhnya.\n• Unggah foto atau file kode/teks lewat tombol 📎 agar isinya ikut diproses.\n• Pastikan API Key valid dan aktif di Google AI Studio jika ingin respons langsung dari Gemini.`;
+      return `Pesanmu **"${t}"** sudah diterima. Kamu bisa lanjut bertanya atau pilih **Gambar** di atas untuk membuat gambar.`;
     }
 
-    async function callGemini(prompt, mode, currentAttachment) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(state.geminiModel || 'gemini-2.5-flash')}:generateContent?key=${encodeURIComponent(state.geminiKey)}`;
-      const parts = [{ text: `[Mode: ${mode}] ${prompt}` }];
-
-      if (currentAttachment?.isImage && currentAttachment.dataUrl) {
-        const [meta, base64] = currentAttachment.dataUrl.split(',');
-        const mimeType = meta.match(/data:(.*?);base64/)?.[1] || 'image/jpeg';
-        parts.push({ inlineData: { mimeType, data: base64 } });
-      } else if (currentAttachment?.textContent) {
-        parts.push({ text: `\n[Isi file ${currentAttachment.name}]:\n${currentAttachment.textContent}` });
-      }
-
+    async function askGemini(prompt) {
+      const model = encodeURIComponent(state.model || 'gemini-2.5-flash');
+      const key = encodeURIComponent(state.apiKey);
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ role: 'user', parts }] })
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }]
+        })
       });
       const data = await res.json();
       if (!res.ok) {
@@ -530,40 +415,33 @@
       return data?.candidates?.[0]?.content?.parts?.map(p => p.text).filter(Boolean).join('\n') || 'Respons kosong.';
     }
 
-    async function handleSubmit(e) {
+    async function handleSend(e) {
       e.preventDefault();
-      const inp = document.getElementById('composer-input');
-      const text = inp.value.trim();
-      if (!text && !attachment) return;
+      const input = document.getElementById('chat-input');
+      let text = input.value.trim();
+      if (!text) return;
 
       const s = getSession();
-      const userPrompt = text || `Analisis file ${attachment.name}`;
-      if (s.title === 'Sesi baru') {
-        s.title = userPrompt.slice(0, 26) + (userPrompt.length > 26 ? '...' : '');
+      if (s.title === 'Obrolan baru') {
+        s.title = text.slice(0, 26) + (text.length > 26 ? '...' : '');
       }
 
-      const currentAtt = attachment;
-      s.messages.push({
-        role: 'user',
-        text: userPrompt,
-        image: currentAtt?.isImage ? currentAtt.dataUrl : ''
-      });
+      let isImg = mode === 'image';
+      if (text.toLowerCase().startsWith('/gambar ')) {
+        isImg = true;
+        text = text.replace(/^\/gambar\s+/i, '').trim();
+      }
 
-      inp.value = '';
-      clearAttachment();
+      s.messages.push({ role: 'user', text });
+      input.value = '';
       renderSessions();
       renderMessages();
 
-      if (state.mode === 'Gambar') {
+      if (isImg) {
+        const [w, h] = document.getElementById('img-size').value.split('x');
         const seed = Math.floor(Math.random() * 999999999);
-        const imgUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(userPrompt)}?width=1024&height=1024&seed=${seed}&nologo=true`;
-        s.messages.push({
-          role: 'assistant',
-          mode: 'Gambar',
-          caption: userPrompt,
-          imageUrl: imgUrl,
-          text: userPrompt
-        });
+        const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(text)}?width=${w}&height=${h}&seed=${seed}&nologo=true`;
+        s.messages.push({ role: 'assistant', type: 'image', caption: text, url });
         save();
         renderMessages();
         return;
@@ -573,23 +451,23 @@
       renderMessages();
 
       let reply = '';
-      if (state.geminiKey) {
+      if (state.apiKey) {
         try {
-          reply = await callGemini(userPrompt, state.mode, currentAtt);
+          reply = await askGemini(text);
         } catch (err) {
-          reply = fallbackAssistant(userPrompt, state.mode, currentAtt?.name) + `\n\n*(Detail error API: ${err.message})*`;
+          reply = `${builtInReply(text)}\n\n*(Catatan API: ${err.message})*`;
         }
       } else {
-        reply = fallbackAssistant(userPrompt, state.mode, currentAtt?.name);
+        reply = builtInReply(text);
       }
 
-      s.messages[s.messages.length - 1] = { role: 'assistant', mode: state.mode, text: reply };
+      s.messages[s.messages.length - 1] = { role: 'assistant', text: reply };
       save();
       renderMessages();
     }
 
-    renderModePills();
-    updateKeyBadge();
+    hydrateMascots();
+    updateApiBadge();
     renderSessions();
     renderMessages();
   </script>
