@@ -1001,13 +1001,13 @@
     <div class="modal-card">
       <h3>Hubungkan Google Gemini API</h3>
       <p>
-        Masukkan <strong>Gemini API Key</strong> (dari Google AI Studio) untuk mengaktifkan pembuatan gambar nyata, analisis foto/dokumen, dan jawaban AI penuh. Tanpa key, Sleath.ai berjalan dalam mode simulasi lokal.
+        Tempelkan <strong>API Key</strong> dari Google AI Studio. Sleath.ai akan otomatis mencoba metode autentikasi yang kompatibel agar key aktif secara lokal di browser kamu.
       </p>
       <input
         type="password"
         id="apiKeyInput"
         class="modal-input"
-        placeholder="AIzaSy..."
+        placeholder="Tempel API Key di sini..."
       />
       <div class="modal-actions">
         <button class="btn-secondary-sm" id="clearApiBtn">Hapus Key</button>
@@ -1029,14 +1029,14 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "sleath_ai_pro_sessions_v1";
-    const API_KEY_STORAGE = "sleath_ai_gemini_key_v1";
+    const STORAGE_KEY = "sleath_ai_pro_sessions_v2";
+    const API_KEY_STORAGE = "sleath_ai_gemini_key_v2";
 
     let state = {
       sessions: [],
       activeId: null,
       mode: "Cepat",
-      attachedFile: null, // { name, type, isImage, dataUrl, textContent }
+      attachedFile: null,
       isGenerating: false
     };
 
@@ -1076,9 +1076,7 @@
           sessions: state.sessions,
           activeId: state.activeId
         }));
-      } catch {
-        // Fallback if localStorage quota exceeded by large images
-      }
+      } catch {}
     }
 
     function getActiveSession() {
@@ -1401,49 +1399,82 @@
       return /^(buatkan|bikin|gambar|lukis|generate|ilustrasi)\s+(gambar|foto|ilustrasi|logo|poster|karakter)/i.test(promptText.trim());
     }
 
-    // Generate Image via Gemini API or Local Stealth Canvas Fallback
+    // Helper: tries multiple auth variants against Gemini REST endpoint
+    async function callGeminiWithMultiAuth(modelName, payload, apiKey) {
+      const baseUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
+      const attempts = [
+        {
+          url: `${baseUrl}?key=${encodeURIComponent(apiKey)}`,
+          headers: { "Content-Type": "application/json" }
+        },
+        {
+          url: baseUrl,
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey
+          }
+        },
+        {
+          url: baseUrl,
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${apiKey}`
+          }
+        }
+      ];
+
+      let lastErr = null;
+      for (const att of attempts) {
+        try {
+          const res = await fetch(att.url, {
+            method: "POST",
+            headers: att.headers,
+            body: JSON.stringify(payload)
+          });
+
+          const data = await res.json().catch(() => ({}));
+          if (res.ok) {
+            return data;
+          }
+          lastErr = new Error(data?.error?.message || `HTTP ${res.status}`);
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error("Gagal menghubungi Gemini API");
+    }
+
     async function generateImageResponse(promptText) {
-      const apiKey = localStorage.getItem(API_KEY_STORAGE);
+      const apiKey = (localStorage.getItem(API_KEY_STORAGE) || "").trim();
 
       if (apiKey) {
         try {
-          const res = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${encodeURIComponent(apiKey)}`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                contents: [{ parts: [{ text: promptText }] }]
-              })
-            }
+          const data = await callGeminiWithMultiAuth(
+            "gemini-2.5-flash-image",
+            { contents: [{ parts: [{ text: promptText }] }] },
+            apiKey
           );
+          const parts = data?.candidates?.[0]?.content?.parts || [];
+          const imgPart = parts.find((p) => p.inlineData && p.inlineData.data);
+          const textPart = parts.find((p) => p.text);
 
-          if (res.ok) {
-            const data = await res.json();
-            const parts = data?.candidates?.[0]?.content?.parts || [];
-            const imgPart = parts.find((p) => p.inlineData && p.inlineData.data);
-            const textPart = parts.find((p) => p.text);
-
-            if (imgPart) {
-              const mime = imgPart.inlineData.mimeType || "image/png";
-              return {
-                text: textPart?.text || `Berikut gambar yang dibuat berdasarkan prompt: **"${promptText}"**`,
-                imageDataUrl: `data:${mime};base64,${imgPart.inlineData.data}`
-              };
-            }
+          if (imgPart) {
+            const mime = imgPart.inlineData.mimeType || "image/png";
+            return {
+              text: textPart?.text || `Berikut gambar yang dibuat berdasarkan prompt: **"${promptText}"**`,
+              imageDataUrl: `data:${mime};base64,${imgPart.inlineData.data}`
+            };
           }
         } catch {
-          // Fall through to local stealth generator if image endpoint unavailable
+          // Fallback to local stealth canvas generator
         }
       }
 
-      // Local Stealth Canvas Generator (works 100% offline without API key)
       const canvas = document.createElement("canvas");
       canvas.width = 640;
       canvas.height = 640;
       const ctx = canvas.getContext("2d");
 
-      // Background gradient
       const bgGrad = ctx.createRadialGradient(320, 260, 40, 320, 320, 440);
       bgGrad.addColorStop(0, "#4a1936");
       bgGrad.addColorStop(0.55, "#190d1b");
@@ -1451,7 +1482,6 @@
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, 640, 640);
 
-      // Decorative geometric rings & particles seeded from prompt
       let hash = 0;
       for (let i = 0; i < promptText.length; i++) {
         hash = (hash * 31 + promptText.charCodeAt(i)) >>> 0;
@@ -1476,7 +1506,6 @@
       ctx.arc(320, 285, 165, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Draw Sleath Skull Emblem at center
       ctx.save();
       ctx.translate(220, 185);
       const p = new Path2D("M 100 34 C 52 34 26 64 26 100 C 26 126 42 142 66 146 L 68 164 C 68.5 170 76.5 171 78.5 165 L 82 153 L 87 166 C 89 171 96 171 98 166 L 102 153 L 106 166 C 108 171 115 171 117 166 L 121 154 C 148 150 174 132 174 100 C 174 64 148 34 100 34 Z");
@@ -1486,7 +1515,6 @@
       ctx.strokeStyle = "#2d0c20";
       ctx.stroke(p);
 
-      // Eyes & nose
       ctx.fillStyle = "#2d0c20";
       ctx.beginPath();
       ctx.ellipse(74, 103, 18, 21, -0.17, 0, Math.PI * 2);
@@ -1499,7 +1527,6 @@
       ctx.fill(nose);
       ctx.restore();
 
-      // Prompt caption bar
       ctx.fillStyle = "rgba(10, 8, 13, 0.78)";
       ctx.fillRect(36, 515, 568, 86);
       ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
@@ -1514,18 +1541,14 @@
       const label = promptText.length > 62 ? promptText.slice(0, 62) + "..." : promptText;
       ctx.fillText(`"${label}"`, 54, 572);
 
-      const note = apiKey
-        ? "Gambar berhasil dibuat untuk prompt di atas:"
-        : "Gambar pratinjau lokal dibuat (pasang **Gemini API Key** untuk *generate* gambar AI fotorealistik/ilustrasi penuh):";
-
       return {
-        text: note,
+        text: "Gambar pratinjau lokal dibuat (menampilkan canvas lokal karena API gambar belum merespons atau key belum aktif):",
         imageDataUrl: canvas.toDataURL("image/png")
       };
     }
 
     async function fetchGeminiTextOrMultimodal(promptText, historyMessages, mode, attachment) {
-      const apiKey = localStorage.getItem(API_KEY_STORAGE);
+      const apiKey = (localStorage.getItem(API_KEY_STORAGE) || "").trim();
       if (!apiKey) return null;
 
       const systemInstruction =
@@ -1558,28 +1581,23 @@
       currentParts.push({ text: finalPrompt });
       contents.push({ role: "user", parts: currentParts });
 
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+      const data = await callGeminiWithMultiAuth(
+        "gemini-2.5-flash",
         {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemInstruction }] },
-            contents
-          })
-        }
+          systemInstruction: { parts: [{ text: systemInstruction }] },
+          contents
+        },
+        apiKey
       );
 
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
       return data?.candidates?.[0]?.content?.parts?.[0]?.text || "Tidak ada respons teks.";
     }
 
     function generateSimulatedTextReply(promptText, mode, attachment) {
       const fileSummary = attachment
         ? attachment.isImage
-          ? `\n\n*Gambar terlampir:* \`${attachment.name}\` siap dianalisis begitu **Gemini API Key** dihubungkan.`
-          : `\n\n*File dibaca (${attachment.name}):* Terdeteksi **${attachment.textContent?.length || 0} karakter**. Pasang **Gemini API Key** untuk ringkasan/analisis mendalam.`
+          ? `\n\n*Gambar terlampir:* \`${attachment.name}\` siap dianalisis begitu API terhubung.`
+          : `\n\n*File dibaca (${attachment.name}):* Terdeteksi **${attachment.textContent?.length || 0} karakter**.`
         : "";
 
       if (mode === "Coding" || /html|web|kode|landing/i.test(promptText)) {
@@ -1611,7 +1629,7 @@
 
 - Gunakan mode **🎨 Gambar** di bilah atas untuk membuat ilustrasi dan mengunduhnya.
 - Unggah **foto atau file kode/teks** lewat tombol **📎** agar isinya ikut diproses.
-- Hubungkan **Gemini API Key** di pojok kiri bawah untuk mengaktifkan kecerdasan AI penuh.`;
+- Pastikan API Key valid dan aktif di Google AI Studio jika ingin respons langsung dari Gemini.`;
     }
 
     async function sendMessage() {
@@ -1668,7 +1686,7 @@
           replyText = apiReply || generateSimulatedTextReply(fullUserContent, state.mode, attachment);
         } catch (err) {
           replyText = generateSimulatedTextReply(fullUserContent, state.mode, attachment) +
-            `\n\n*(Info API: ${err.message} — beralih ke mode simulasi.)*`;
+            `\n\n*(Detail error API: ${err.message})*`;
         }
 
         removeTypingIndicator();
@@ -1703,10 +1721,10 @@
     }
 
     function updateApiIndicator() {
-      const key = localStorage.getItem(API_KEY_STORAGE);
+      const key = (localStorage.getItem(API_KEY_STORAGE) || "").trim();
       const dot = document.getElementById("apiDot");
       const text = document.getElementById("apiStatusText");
-      if (key && key.trim().length > 8) {
+      if (key.length > 8) {
         dot.classList.add("live");
         text.textContent = "Gemini AI Aktif";
       } else {
@@ -1768,7 +1786,7 @@
 
     document.getElementById("sendBtn").addEventListener("click", sendMessage);
 
-    // Real File Reader (Images + Text/Code files)
+    // Real File Reader
     const fileInput = document.getElementById("fileInput");
     document.getElementById("attachBtn").addEventListener("click", () => fileInput.click());
     fileInput.addEventListener("change", (e) => {
