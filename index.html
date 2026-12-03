@@ -1,463 +1,639 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="dark">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Sleath AI</title>
-
-<style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-
-body {
-    font-family: Arial, sans-serif;
-    background: #0b0b0f;
-    color: white;
-    height: 100vh;
-    overflow: hidden;
-}
-
-.app {
-    display: flex;
-    height: 100vh;
-}
-
-.sidebar {
-    width: 260px;
-    background: #111116;
-    border-right: 1px solid #24242c;
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-}
-
-.logo {
-    font-size: 24px;
-    font-weight: bold;
-    margin-bottom: 25px;
-}
-
-.logo span {
-    color: #8b5cf6;
-}
-
-.new-chat {
-    width: 100%;
-    padding: 12px;
-    border: none;
-    border-radius: 10px;
-    background: #8b5cf6;
-    color: white;
-    font-size: 14px;
-    cursor: pointer;
-}
-
-.api-section {
-    margin-top: auto;
-}
-
-.api-title {
-    font-size: 13px;
-    color: #aaa;
-    margin-bottom: 8px;
-}
-
-.api-input {
-    width: 100%;
-    padding: 11px;
-    background: #0b0b0f;
-    color: white;
-    border: 1px solid #33333d;
-    border-radius: 8px;
-    outline: none;
-}
-
-.save-api {
-    width: 100%;
-    padding: 10px;
-    border: none;
-    border-radius: 8px;
-    background: #292934;
-    color: white;
-    cursor: pointer;
-}
-
-.status {
-    font-size: 11px;
-    color: #888;
-    margin-top: 8px;
-}
-
-.main {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-}
-
-.topbar {
-    height: 65px;
-    border-bottom: 1px solid #24242c;
-    display: flex;
-    align-items: center;
-    padding: 0 25px;
-    font-weight: bold;
-}
-
-.chat {
-    flex: 1;
-    overflow-y: auto;
-    padding: 30px;
-}
-
-.welcome {
-    max-width: 700px;
-    margin: 100px auto;
-    text-align: center;
-}
-
-.welcome h1 {
-    font-size: 32px;
-    margin-bottom: 12px;
-}
-
-.welcome p {
-    color: #999;
-}
-
-.input-area {
-    padding: 18px 25px;
-    border-top: 1px solid #24242c;
-    display: flex;
-    gap: 10px;
-}
-
-#messageInput {
-    flex: 1;
-    resize: none;
-    padding: 15px;
-    background: #15151b;
-    color: white;
-    border: 1px solid #30303a;
-    border-radius: 12px;
-    outline: none;
-}
-
-#sendButton {
-    width: 55px;
-    border: none;
-    border-radius: 12px;
-    background: #8b5cf6;
-    color: white;
-    font-size: 20px;
-    cursor: pointer;
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sleath.ai — AI Chat & Image Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            stealth: {
+              bg: '#09090b',
+              card: '#111115',
+              elevated: '#18181f',
+              border: '#272732',
+              accent: '#a855f7',
+              accentHover: '#9333ea',
+              text: '#f4f4f6',
+              muted: '#9ca3af'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #09090b; }
+    ::-webkit-scrollbar-thumb { background: #272732; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3f3f50; }
+    .glass { backdrop-filter: blur(12px); background: rgba(17, 17, 21, 0.85); }
+  </style>
 </head>
+<body class="bg-stealth-bg text-stealth-text min-h-screen flex flex-col selection:bg-purple-600 selection:text-white">
 
-<body>
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-30 glass border-b border-stealth-border">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Logo (Custom SVG Skull inspired by uploaded emblem) -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-stealth-elevated border border-stealth-border flex items-center justify-center shadow-lg shadow-purple-950/30">
+          <svg viewBox="0 0 120 100" class="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M22 52C22 26 42 15 64 15C88 15 104 28 104 49C104 65 92 73 74 75L71 91C70 94 65 94 64 90L62 82L59 90C58 94 53 94 52 90L50 82L47 90C46 94 41 93 41 88L40 73C28 70 22 62 22 52Z" fill="#e5e7eb" stroke="#2e0d23" stroke-width="5" stroke-linejoin="round"/>
+            <ellipse cx="47" cy="52" rx="11" ry="12" transform="rotate(-12 47 52)" fill="#2e0d23"/>
+            <path d="M43 47C45 45 48 45 50 46" stroke="#a855f7" stroke-width="2.5" stroke-linecap="round"/>
+            <ellipse cx="78" cy="48" rx="11" ry="13" transform="rotate(10 78 48)" fill="#2e0d23"/>
+            <path d="M74 42C76 40 79 40 81 41" stroke="#a855f7" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M63 57C67 57 70 61 69 65C68 68 62 69 59 68C57 67 59 57 63 57Z" fill="#2e0d23"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-lg tracking-tight">Sleath<span class="text-purple-400">.ai</span></span>
+            <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/30">Studio</span>
+          </div>
+          <p class="text-xs text-stealth-muted hidden sm:block">AI Chat, Image Generator & Prompt Engine</p>
+        </div>
+      </div>
 
-<div class="app">
+      <!-- Mode Switcher -->
+      <nav class="flex items-center bg-stealth-elevated p-1 rounded-xl border border-stealth-border">
+        <button id="tab-chat" onclick="switchTab('chat')" class="px-3.5 py-1.5 rounded-lg text-sm font-medium bg-purple-600 text-white transition">
+          Chat AI
+        </button>
+        <button id="tab-image" onclick="switchTab('image')" class="px-3.5 py-1.5 rounded-lg text-sm font-medium text-stealth-muted hover:text-white transition">
+          Generate Gambar
+        </button>
+        <button id="tab-tools" onclick="switchTab('tools')" class="px-3.5 py-1.5 rounded-lg text-sm font-medium text-stealth-muted hover:text-white transition">
+          Prompt & Ide
+        </button>
+      </nav>
 
-    <aside class="sidebar">
+      <!-- Settings Button -->
+      <button onclick="toggleSettings()" class="px-3 py-2 rounded-xl bg-stealth-elevated hover:bg-stealth-card border border-stealth-border text-xs font-medium flex items-center gap-2 transition">
+        <span>API Config</span>
+        <span id="api-status-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      </button>
+    </div>
+  </header>
 
-        <div class="logo">
-            Sleath<span>.ai</span>
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-black/75 flex items-center justify-center p-4">
+    <div class="bg-stealth-card border border-stealth-border rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold">Pengaturan Koneksi AI</h2>
+        <button onclick="toggleSettings()" class="text-stealth-muted hover:text-white text-xl">&times;</button>
+      </div>
+      <p class="text-xs text-stealth-muted leading-relaxed">
+        Secara bawaan, <strong class="text-white">Generate Gambar</strong> sudah berjalan otomatis tanpa kunci API, dan <strong class="text-white">Chat AI</strong> memakai mode pintar bawaan. Jika ingin menghubungkan ke API LLM eksternal (seperti OpenAI-compatible endpoint), masukkan detail di bawah ini (tersimpan lokal di browser).
+      </p>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-stealth-muted mb-1">Endpoint Chat API (Opsional)</label>
+          <input id="cfg-endpoint" type="text" placeholder="https://api.openai.com/v1/chat/completions" class="w-full px-3 py-2 rounded-xl bg-stealth-elevated border border-stealth-border text-sm focus:outline-none focus:border-purple-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-stealth-muted mb-1">API Key (Opsional)</label>
+          <input id="cfg-apikey" type="password" placeholder="sk-..." class="w-full px-3 py-2 rounded-xl bg-stealth-elevated border border-stealth-border text-sm focus:outline-none focus:border-purple-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-stealth-muted mb-1">Model Name</label>
+          <input id="cfg-model" type="text" placeholder="gpt-4o-mini" class="w-full px-3 py-2 rounded-xl bg-stealth-elevated border border-stealth-border text-sm focus:outline-none focus:border-purple-500" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="resetConfig()" class="px-4 py-2 rounded-xl text-xs font-medium bg-stealth-elevated hover:bg-zinc-800 border border-stealth-border">Reset</button>
+        <button onclick="saveConfig()" class="px-4 py-2 rounded-xl text-xs font-medium bg-purple-600 hover:bg-purple-500 text-white">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+
+    <!-- ================= TAB 1: CHAT AI ================= -->
+    <section id="panel-chat" class="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-7.5rem)] min-h-[540px]">
+      <!-- Sidebar History -->
+      <aside class="hidden lg:flex lg:col-span-3 flex-col bg-stealth-card border border-stealth-border rounded-2xl p-4">
+        <button onclick="newChat()" class="w-full py-2.5 px-4 rounded-xl bg-purple-600 hover:bg-purple-500 text-sm font-semibold transition mb-4">
+          + Obrolan Baru
+        </button>
+        <div class="text-xs font-semibold uppercase tracking-wider text-stealth-muted mb-2">Riwayat Sesi</div>
+        <div id="session-list" class="flex-1 overflow-y-auto space-y-1.5 pr-1"></div>
+      </aside>
+
+      <!-- Chat Window -->
+      <div class="lg:col-span-9 flex flex-col bg-stealth-card border border-stealth-border rounded-2xl overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-stealth-border flex items-center justify-between bg-stealth-elevated/50">
+          <div>
+            <h1 class="text-sm font-bold">Sleath Assistant</h1>
+            <p id="chat-mode-label" class="text-xs text-stealth-muted">Mode: Built-in Smart Engine (Siap pakai)</p>
+          </div>
+          <button onclick="clearCurrentChat()" class="text-xs text-stealth-muted hover:text-red-400 transition">Bersihkan</button>
         </div>
 
-        <button class="new-chat">
-            + Chat Baru
+        <div id="chat-messages" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
+
+        <!-- Quick Prompts -->
+        <div class="px-4 py-2 border-t border-stealth-border/60 flex gap-2 overflow-x-auto bg-stealth-bg/50">
+          <button onclick="useQuickPrompt('Buatkan konsep logo streetwear gelap dengan emblem tengkorak dan aksen neon ungu')" class="shrink-0 text-xs px-3 py-1.5 rounded-full bg-stealth-elevated hover:bg-purple-950/60 border border-stealth-border text-stealth-muted hover:text-white transition">
+            Ide Logo Streetwear
+          </button>
+          <button onclick="useQuickPrompt('Buatkan struktur landing page modern untuk brand digital & toko online')" class="shrink-0 text-xs px-3 py-1.5 rounded-full bg-stealth-elevated hover:bg-purple-950/60 border border-stealth-border text-stealth-muted hover:text-white transition">
+            Struktur Landing Page
+          </button>
+          <button onclick="useQuickPrompt('Bantu tulis caption promosi produk yang singkat, tajam, dan menarik')" class="shrink-0 text-xs px-3 py-1.5 rounded-full bg-stealth-elevated hover:bg-purple-950/60 border border-stealth-border text-stealth-muted hover:text-white transition">
+            Caption Promosi
+          </button>
+        </div>
+
+        <!-- Input Box -->
+        <form onsubmit="handleChatSubmit(event)" class="p-4 border-t border-stealth-border bg-stealth-elevated/40 flex gap-3">
+          <textarea id="chat-input" rows="1" placeholder="Ketik pesan atau perintah untuk Sleath.ai..." required class="flex-1 resize-none px-4 py-2.5 rounded-xl bg-stealth-bg border border-stealth-border text-sm focus:outline-none focus:border-purple-500 max-h-32"></textarea>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 font-semibold text-sm transition shrink-0">
+            Kirim
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2: IMAGE GENERATOR ================= -->
+    <section id="panel-image" class="hidden grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Controls -->
+      <div class="lg:col-span-5 bg-stealth-card border border-stealth-border rounded-2xl p-5 space-y-4 h-fit">
+        <div>
+          <h2 class="text-base font-bold">Sleath Image Generator</h2>
+          <p class="text-xs text-stealth-muted">Deskripsikan gambar yang ingin kamu buat.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-stealth-muted mb-1.5">Prompt Gambar</label>
+          <textarea id="img-prompt" rows="4" placeholder="Contoh: maskot tengkorak bergaya streetwear, pencahayaan flash gelap, latar belakang hitam pekat, detail tajam..." class="w-full px-3.5 py-2.5 rounded-xl bg-stealth-elevated border border-stealth-border text-sm focus:outline-none focus:border-purple-500"></textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-stealth-muted mb-1.5">Gaya Visual</label>
+            <select id="img-style" class="w-full px-3 py-2 rounded-xl bg-stealth-elevated border border-stealth-border text-sm focus:outline-none focus:border-purple-500">
+              <option value="high contrast digital illustration, bold outlines, dark aesthetic">Dark Illustration</option>
+              <option value="photorealistic, dramatic studio lighting, 8k sharp detail">Photorealistic</option>
+              <option value="streetwear graphic design, vector emblem style, clean background">Streetwear Emblem</option>
+              <option value="cyberpunk neon lighting, futuristic atmosphere, moody">Cyberpunk Neon</option>
+              <option value="3d render, clay and glossy material, soft rim light">3D Render</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-stealth-muted mb-1.5">Ukuran / Rasio</label>
+            <select id="img-size" class="w-full px-3 py-2 rounded-xl bg-stealth-elevated border border-stealth-border text-sm focus:outline-none focus:border-purple-500">
+              <option value="1024x1024">1:1 Square (1024x1024)</option>
+              <option value="1280x720">16:9 Landscape (1280x720)</option>
+              <option value="720x1280">9:16 Portrait (720x1280)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-stealth-muted mb-1.5">Seed (Opsional)</label>
+          <input id="img-seed" type="number" placeholder="Acak otomatis jika kosong" class="w-full px-3 py-2 rounded-xl bg-stealth-elevated border border-stealth-border text-sm focus:outline-none focus:border-purple-500" />
+        </div>
+
+        <button onclick="generateImage()" id="btn-gen-img" class="w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-500 font-semibold text-sm transition shadow-lg shadow-purple-950/40">
+          Generate Gambar
+        </button>
+      </div>
+
+      <!-- Gallery Output -->
+      <div class="lg:col-span-7 bg-stealth-card border border-stealth-border rounded-2xl p-5">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-sm font-bold">Hasil Generate</h3>
+          <button onclick="clearGallery()" class="text-xs text-stealth-muted hover:text-red-400">Hapus Galeri</button>
+        </div>
+        <div id="image-gallery" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="col-span-full border border-dashed border-stealth-border rounded-2xl p-10 text-center text-stealth-muted text-sm">
+            Belum ada gambar yang di-generate. Masukkan prompt lalu klik <strong class="text-white">Generate Gambar</strong>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3: PROMPT & IDE GENERATOR ================= -->
+    <section id="panel-tools" class="hidden space-y-6">
+      <div class="bg-stealth-card border border-stealth-border rounded-2xl p-6">
+        <h2 class="text-lg font-bold mb-1">Sleath Prompt & Idea Booster</h2>
+        <p class="text-xs text-stealth-muted mb-5">Ubah ide mentah menjadi prompt gambar atau konsep konten yang terstruktur.</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+          <input id="boost-topic" type="text" placeholder="Topik / subjek (misal: emblem naga, toko baju, poster event)" class="md:col-span-2 px-4 py-2.5 rounded-xl bg-stealth-elevated border border-stealth-border text-sm focus:outline-none focus:border-purple-500" />
+          <select id="boost-type" class="px-3 py-2.5 rounded-xl bg-stealth-elevated border border-stealth-border text-sm focus:outline-none focus:border-purple-500">
+            <option value="image">Prompt Gambar Detail</option>
+            <option value="brand">Konsep Brand & Tagline</option>
+            <option value="social">Ide Konten & Hook</option>
+          </select>
+        </div>
+
+        <button onclick="boostPrompt()" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-sm font-semibold transition">
+          Racik Prompt
         </button>
 
-        <div class="api-section">
-
-            <div class="api-title">
-                Gemini API Key
-            </div>
-
-            <input
-                id="apiKey"
-                class="api-input"
-                type="password"
-                placeholder="Masukkan API key..."
-            >
-
-            <button
-                class="save-api"
-                onclick="saveApiKey()"
-            >
-                Simpan API Key
-            </button>
-
-            <div
-                id="apiStatus"
-                class="status"
-            >
-                API Key belum disimpan
-            </div>
-
-        </div>
-
-    </aside>
-
-    <main class="main">
-
-        <div class="topbar">
-            Sleath AI
-        </div>
-
-        <div id="chat" class="chat">
-
-            <div class="welcome">
-
-                <h1>
-                    Halo 👋
-                </h1>
-
-                <p>
-                    Saya Sleath AI. Masukkan API Key Gemini lalu mulai ngobrol.
-                </p>
-
-            </div>
-
-        </div>
-
-        <div class="input-area">
-
-            <textarea
-                id="messageInput"
-                placeholder="Ketik pesan..."
-            ></textarea>
-
-            <button
-                id="sendButton"
-            >
-                ➤
-            </button>
-
-        </div>
-
-    </main>
-
-</div>
-
-<script>
-const MODEL = "gemini-3.8-flash";
-
-const API_URL =
-    "https://generativelanguage.googleapis.com/v1beta/models/"
-    + MODEL
-    + ":generateContent";
-
-function getApiKey() {
-    return localStorage.getItem(
-        "sleath_gemini_api_key"
-    ) || "";
-}
-
-function saveApiKey() {
-
-    const input =
-        document.getElementById("apiKey");
-
-    const key =
-        input.value.trim();
-
-    if (!key) return;
-
-    localStorage.setItem(
-        "sleath_gemini_api_key",
-        key
-    );
-
-    updateApiStatus();
-}
-
-function updateApiStatus() {
-
-    const status =
-        document.getElementById("apiStatus");
-
-    if (getApiKey()) {
-
-        status.textContent =
-            "API Key tersimpan ✓";
-
-    } else {
-
-        status.textContent =
-            "API Key belum disimpan";
-
-    }
-}
-
-let conversation = [];
-
-async function sendMessage() {
-
-    const input =
-        document.getElementById(
-            "messageInput"
-        );
-
-    const message =
-        input.value.trim();
-
-    if (!message) return;
-
-    const apiKey =
-        getApiKey();
-
-    if (!apiKey) {
-
-        alert(
-            "Masukkan API Key Gemini terlebih dahulu."
-        );
-
-        return;
-    }
-
-    input.value = "";
-
-    conversation.push({
-
-        role: "user",
-
-        parts: [
-            {
-                text: message
-            }
-        ]
-
-    });
-
-    try {
-
-        const response =
-            await fetch(
-                API_URL,
-                {
-
-                    method: "POST",
-
-                    headers: {
-                        "Content-Type":
-                            "application/json",
-
-                        "x-goog-api-key":
-                            apiKey
-                    },
-
-                    body: JSON.stringify({
-                        contents:
-                            conversation
-                    })
-
-                }
-            );
-
-        const data =
-            await response.json();
-
-        if (!response.ok) {
-
-            throw new Error(
-                data.error?.message ||
-                "API Error"
-            );
-
-        }
-
-        const answer =
-            data.candidates?.[0]
-                ?.content
-                ?.parts
-                ?.map(
-                    part =>
-                        part.text || ""
-                )
-                .join("");
-
-        conversation.push({
-
-            role: "model",
-
-            parts: [
-                {
-                    text: answer
-                }
+        <div id="boost-results" class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ---------------- State & Storage ----------------
+    const STORAGE_KEY = 'sleath_ai_state_v1';
+    let state = loadState();
+
+    function defaultState() {
+      const firstId = 'session-' + Date.now();
+      return {
+        activeTab: 'chat',
+        activeSessionId: firstId,
+        sessions: {
+          [firstId]: {
+            title: 'Obrolan Pertama',
+            messages: [
+              {
+                role: 'assistant',
+                text: 'Halo! Selamat datang di **Sleath.ai**. Kamu bisa ngobrol, meracik ide/prompt, atau pindah ke tab **Generate Gambar** untuk membuat visual langsung.'
+              }
             ]
-
-        });
-
-        console.log(answer);
-
-    } catch (error) {
-
-        console.error(error);
-
-    }
-}
-
-function handleKey(event) {
-
-    if (
-        event.key === "Enter" &&
-        !event.shiftKey
-    ) {
-
-        event.preventDefault();
-
-        sendMessage();
-
-    }
-
-}
-
-document.addEventListener(
-    "DOMContentLoaded",
-    function () {
-
-        const savedKey =
-            getApiKey();
-
-        const apiInput =
-            document.getElementById(
-                "apiKey"
-            );
-
-        if (
-            apiInput &&
-            savedKey
-        ) {
-
-            apiInput.value =
-                savedKey;
-
+          }
+        },
+        gallery: [],
+        config: {
+          endpoint: '',
+          apiKey: '',
+          model: 'gpt-4o-mini'
         }
-
-        updateApiStatus();
-
-        const input =
-            document.getElementById(
-                "messageInput"
-            );
-
-        if (input) {
-
-            input.addEventListener(
-                "keydown",
-                handleKey
-            );
-
-        }
-
+      };
     }
-);
-</script>
 
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return { ...defaultState(), ...parsed, config: { ...defaultState().config, ...(parsed.config || {}) } };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // ---------------- Navigation ----------------
+    function switchTab(tab) {
+      state.activeTab = tab;
+      saveState();
+
+      ['chat', 'image', 'tools'].forEach(t => {
+        const panel = document.getElementById('panel-' + t);
+        const btn = document.getElementById('tab-' + t);
+        if (t === tab) {
+          panel.classList.remove('hidden');
+          if (t === 'chat' || t === 'image') panel.classList.add('grid');
+          btn.className = 'px-3.5 py-1.5 rounded-lg text-sm font-medium bg-purple-600 text-white transition';
+        } else {
+          panel.classList.add('hidden');
+          panel.classList.remove('grid');
+          btn.className = 'px-3.5 py-1.5 rounded-lg text-sm font-medium text-stealth-muted hover:text-white transition';
+        }
+      });
+    }
+
+    // ---------------- Settings Modal ----------------
+    function toggleSettings() {
+      const modal = document.getElementById('settings-modal');
+      modal.classList.toggle('hidden');
+      if (!modal.classList.contains('hidden')) {
+        document.getElementById('cfg-endpoint').value = state.config.endpoint || '';
+        document.getElementById('cfg-apikey').value = state.config.apiKey || '';
+        document.getElementById('cfg-model').value = state.config.model || 'gpt-4o-mini';
+      }
+    }
+
+    function saveConfig() {
+      state.config.endpoint = document.getElementById('cfg-endpoint').value.trim();
+      state.config.apiKey = document.getElementById('cfg-apikey').value.trim();
+      state.config.model = document.getElementById('cfg-model').value.trim() || 'gpt-4o-mini';
+      saveState();
+      updateApiIndicator();
+      toggleSettings();
+      renderChat();
+    }
+
+    function resetConfig() {
+      state.config = { endpoint: '', apiKey: '', model: 'gpt-4o-mini' };
+      saveState();
+      updateApiIndicator();
+      toggleSettings();
+      renderChat();
+    }
+
+    function updateApiIndicator() {
+      const dot = document.getElementById('api-status-dot');
+      const label = document.getElementById('chat-mode-label');
+      if (state.config.endpoint && state.config.apiKey) {
+        dot.className = 'w-2 h-2 rounded-full bg-purple-400';
+        label.textContent = `Mode: External API (${state.config.model})`;
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        label.textContent = 'Mode: Built-in Smart Engine (Siap pakai)';
+      }
+    }
+
+    // ---------------- Chat Logic ----------------
+    function getActiveSession() {
+      if (!state.sessions[state.activeSessionId]) {
+        const id = Object.keys(state.sessions)[0];
+        state.activeSessionId = id;
+      }
+      return state.sessions[state.activeSessionId];
+    }
+
+    function newChat() {
+      const id = 'session-' + Date.now();
+      state.sessions[id] = {
+        title: 'Obrolan Baru',
+        messages: [
+          { role: 'assistant', text: 'Sesi baru dimulai. Ada yang mau kamu buat atau diskusikan hari ini?' }
+        ]
+      };
+      state.activeSessionId = id;
+      saveState();
+      renderSessions();
+      renderChat();
+    }
+
+    function selectSession(id) {
+      state.activeSessionId = id;
+      saveState();
+      renderSessions();
+      renderChat();
+    }
+
+    function clearCurrentChat() {
+      const session = getActiveSession();
+      session.messages = [{ role: 'assistant', text: 'Riwayat obrolan ini sudah dibersihkan.' }];
+      saveState();
+      renderChat();
+    }
+
+    function useQuickPrompt(text) {
+      const input = document.getElementById('chat-input');
+      input.value = text;
+      input.focus();
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-semibold">$1</strong>')
+        .replace(/\n/g, '<br>');
+    }
+
+    function renderSessions() {
+      const list = document.getElementById('session-list');
+      list.innerHTML = '';
+      Object.entries(state.sessions).reverse().forEach(([id, s]) => {
+        const active = id === state.activeSessionId;
+        const btn = document.createElement('button');
+        btn.onclick = () => selectSession(id);
+        btn.className = `w-full text-left px-3 py-2 rounded-xl text-xs truncate transition ${
+          active ? 'bg-stealth-elevated text-white border border-purple-500/40 font-medium' : 'text-stealth-muted hover:bg-stealth-elevated/60 hover:text-white'
+        }`;
+        btn.textContent = s.title || 'Obrolan';
+        list.appendChild(btn);
+      });
+    }
+
+    function renderChat() {
+      const container = document.getElementById('chat-messages');
+      const session = getActiveSession();
+      container.innerHTML = '';
+
+      session.messages.forEach(msg => {
+        const isUser = msg.role === 'user';
+        const wrap = document.createElement('div');
+        wrap.className = `flex ${isUser ? 'justify-end' : 'justify-start'}`;
+        wrap.innerHTML = `
+          <div class="max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+            isUser
+              ? 'bg-purple-600 text-white rounded-br-sm'
+              : 'bg-stealth-elevated border border-stealth-border text-stealth-text rounded-bl-sm'
+          }">
+            ${escapeHtml(msg.text)}
+          </div>
+        `;
+        container.appendChild(wrap);
+      });
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function builtInAssistantReply(prompt) {
+      const clean = prompt.trim();
+      const lower = clean.toLowerCase();
+
+      if (lower.includes('gambar') || lower.includes('logo') || lower.includes('desain') || lower.includes('emblem')) {
+        const suggestedPrompt = `${clean}, high contrast visual, crisp detail, clean composition`;
+        return `Ide visual yang solid untuk **"${clean}"**!\n\nRekomendasi prompt gambar:\n**${suggestedPrompt}**\n\nKamu bisa langsung buka tab **Generate Gambar** lalu tempel prompt tersebut untuk merender hasilnya.`;
+      }
+
+      if (lower.includes('landing page') || lower.includes('website') || lower.includes('web')) {
+        return `Struktur **Landing Page** yang efektif:\n1. **Hero Section**: Headline singkat, nilai utama produk, dan tombol CTA jelas.\n2. **Showcase / Fitur**: 3–4 kartu keunggulan utama atau galeri visual.\n3. **Bukti Sosial / Testimoni**: Ulasan pengguna atau statistik singkat.\n4. **FAQ & Footer**: Jawaban pertanyaan umum dan tautan kontak/sosial.`;
+      }
+
+      return `Terkait **"${clean}"**, berikut langkah cepat yang bisa langsung kamu eksekusi:\n1. Tentukan tujuan utama dan target audiensnya.\n2. Susun draf inti secara ringkas dan jelas.\n3. Iterasi gaya bahasa atau visual sesuai karakter brand kamu.\n\n*(Tip: Kamu juga bisa menghubungkan API endpoint eksternal di menu **API Config** untuk jawaban model LLM penuh.)*`;
+    }
+
+    async function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const session = getActiveSession();
+      if (session.title === 'Obrolan Pertama' || session.title === 'Obrolan Baru') {
+        session.title = text.slice(0, 28) + (text.length > 28 ? '...' : '');
+      }
+
+      session.messages.push({ role: 'user', text });
+      input.value = '';
+      renderSessions();
+      renderChat();
+
+      const loadingMsg = { role: 'assistant', text: 'Sedang memproses...' };
+      session.messages.push(loadingMsg);
+      renderChat();
+
+      let reply = '';
+      if (state.config.endpoint && state.config.apiKey) {
+        try {
+          const res = await fetch(state.config.endpoint, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${state.config.apiKey}`
+            },
+            body: JSON.stringify({
+              model: state.config.model || 'gpt-4o-mini',
+              messages: session.messages
+                .filter(m => m !== loadingMsg)
+                .map(m => ({ role: m.role, content: m.text }))
+            })
+          });
+          const data = await res.json();
+          reply = data?.choices?.[0]?.message?.content || data?.error?.message || 'Respons kosong dari API.';
+        } catch (err) {
+          reply = `Gagal menghubungi API eksternal (${err.message}). Beralih ke respons lokal:\n\n` + builtInAssistantReply(text);
+        }
+      } else {
+        await new Promise(r => setTimeout(r, 350));
+        reply = builtInAssistantReply(text);
+      }
+
+      session.messages[session.messages.length - 1] = { role: 'assistant', text: reply };
+      saveState();
+      renderChat();
+    }
+
+    // ---------------- Image Generator ----------------
+    function generateImage() {
+      const promptEl = document.getElementById('img-prompt');
+      const styleEl = document.getElementById('img-style');
+      const sizeEl = document.getElementById('img-size');
+      const seedEl = document.getElementById('img-seed');
+
+      const basePrompt = promptEl.value.trim();
+      if (!basePrompt) {
+        promptEl.focus();
+        return;
+      }
+
+      const [width, height] = sizeEl.value.split('x');
+      const seed = seedEl.value.trim() || Math.floor(Math.random() * 999999999);
+      const fullPrompt = `${basePrompt}, ${styleEl.value}`;
+      const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(fullPrompt)}?width=${width}&height=${height}&seed=${seed}&nologo=true`;
+
+      state.gallery.unshift({
+        id: Date.now(),
+        prompt: basePrompt,
+        fullPrompt,
+        size: sizeEl.value,
+        seed,
+        url
+      });
+      saveState();
+      renderGallery();
+    }
+
+    function renderGallery() {
+      const gallery = document.getElementById('image-gallery');
+      if (!state.gallery.length) {
+        gallery.innerHTML = `
+          <div class="col-span-full border border-dashed border-stealth-border rounded-2xl p-10 text-center text-stealth-muted text-sm">
+            Belum ada gambar yang di-generate. Masukkan prompt lalu klik <strong class="text-white">Generate Gambar</strong>.
+          </div>`;
+        return;
+      }
+
+      gallery.innerHTML = state.gallery.map(item => `
+        <div class="bg-stealth-elevated border border-stealth-border rounded-xl overflow-hidden flex flex-col">
+          <div class="aspect-square bg-stealth-bg relative overflow-hidden flex items-center justify-center">
+            <img src="${item.url}" alt="${item.prompt.replace(/"/g, '&quot;')}" loading="lazy" class="w-full h-full object-cover" />
+          </div>
+          <div class="p-3 space-y-2 flex-1 flex flex-col justify-between">
+            <p class="text-xs text-stealth-text line-clamp-2">${escapeHtml(item.prompt)}</p>
+            <div class="flex items-center justify-between pt-1 text-[11px] text-stealth-muted">
+              <span>${item.size} &bull; #${item.seed}</span>
+              <a href="${item.url}" target="_blank" rel="noopener" download="sleath-ai-${item.seed}.jpg" class="text-purple-400 hover:text-purple-300 font-medium">
+                Buka / Simpan
+              </a>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function clearGallery() {
+      state.gallery = [];
+      saveState();
+      renderGallery();
+    }
+
+    // ---------------- Prompt & Idea Booster ----------------
+    function boostPrompt() {
+      const topic = document.getElementById('boost-topic').value.trim() || 'konsep kreatif modern';
+      const type = document.getElementById('boost-type').value;
+      const container = document.getElementById('boost-results');
+
+      let cards = [];
+      if (type === 'image') {
+        cards = [
+          { title: 'Varian Bold & Gelap', text: `${topic}, high contrast dark background, dramatic rim lighting, crisp vector and illustration detail, ultra clean` },
+          { title: 'Varian Realistis', text: `${topic}, cinematic lighting, realistic texture and depth of field, sharp focus, editorial quality` },
+          { title: 'Varian Minimalis Modern', text: `${topic}, minimal composition, balanced negative space, refined color palette, modern aesthetic` }
+        ];
+      } else if (type === 'brand') {
+        cards = [
+          { title: 'Tagline Tajam', text: `"${topic}" — Dibuat untuk tampil beda tanpa banyak basa-basi.` },
+          { title: 'Posisi Brand', text: `Menghadirkan solusi ${topic} yang cepat, konsisten, dan mudah diakses.` },
+          { title: 'Sudut Pandang Unik', text: `Menggabungkan gaya berani dengan fungsionalitas harian untuk ${topic}.` }
+        ];
+      } else {
+        cards = [
+          { title: 'Hook Cepat (3 Detik)', text: `Jangan asal mulai ${topic} sebelum tahu trik paling efisien ini.` },
+          { title: 'Konten Edukasi Singkat', text: `3 kesalahan umum saat mengerjakan ${topic} dan cara menghindarinya.` },
+          { title: 'Konten Behind The Scenes', text: `Proses di balik layar pembuatan ${topic} dari ide awal sampai hasil akhir.` }
+        ];
+      }
+
+      container.innerHTML = cards.map((c, idx) => `
+        <div class="bg-stealth-elevated border border-stealth-border rounded-xl p-4 flex flex-col justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold text-purple-400 mb-1">${c.title}</div>
+            <p id="boost-txt-${idx}" class="text-xs text-stealth-text leading-relaxed">${escapeHtml(c.text)}</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="copyBoost(${idx})" class="px-3 py-1.5 rounded-lg bg-stealth-card hover:bg-zinc-800 border border-stealth-border text-xs font-medium">
+              Copy
+            </button>
+            ${type === 'image' ? `<button onclick="sendToImageGen(${idx})" class="px-3 py-1.5 rounded-lg bg-purple-600/20 hover:bg-purple-600/35 text-purple-300 text-xs font-medium">Kirim ke Gambar</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function copyBoost(idx) {
+      const el = document.getElementById('boost-txt-' + idx);
+      navigator.clipboard?.writeText(el.innerText);
+    }
+
+    function sendToImageGen(idx) {
+      const el = document.getElementById('boost-txt-' + idx);
+      document.getElementById('img-prompt').value = el.innerText;
+      switchTab('image');
+    }
+
+    // ---------------- Init ----------------
+    updateApiIndicator();
+    renderSessions();
+    renderChat();
+    renderGallery();
+    switchTab(state.activeTab || 'chat');
+  </script>
 </body>
 </html>
